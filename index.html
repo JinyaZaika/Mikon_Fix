@@ -137,7 +137,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      min-width: 170px;
+      min-width: 190px;
     }
 
     label {
@@ -219,7 +219,7 @@
       <div class="card">
         <div class="card-title">Daya Semu (S)</div>
         <div class="card-value" id="valVA">0.0 VA</div>
-        <div class="card-sub">Kapasitas MCB: <span id="valCap">1300</span> VA • PF: <span id="valPF">0.90</span></div>
+        <div class="card-sub">Daya Rumah / MCB: <span id="valCap">1300</span> VA • PF: <span id="valPF">0.90</span></div>
       </div>
 
       <div class="card">
@@ -265,7 +265,7 @@
 
     <!-- KONTROL PARAMETER -->
     <div class="panel">
-      <h2>Kontrol Batas Daya, Kapasitas MCB & Reset</h2>
+      <h2>Kontrol Batas Daya, Daya Rumah (VA) & Reset</h2>
       <div class="controls">
         <div class="field">
           <label for="inputLimit">Batas Peringatan Daya (W)</label>
@@ -274,15 +274,15 @@
         <button onclick="sendLimit()">Kirim Batas (W)</button>
 
         <div class="field">
-          <label for="selectCap">Kapasitas MCB (VA)</label>
-          <select id="selectCap">
-            <option value="900">900 VA</option>
-            <option value="1300" selected>1300 VA</option>
-            <option value="2200">2200 VA</option>
-            <option value="3500">3500 VA</option>
+          <label for="selectCap">Daya Rumah / Kapasitas MCB (VA)</label>
+          <select id="selectCap" onchange="syncTariffPreview()">
+            <option value="900">900 VA (R-1 RTM • Rp1.352,00/kWh)</option>
+            <option value="1300" selected>1300 VA (R-1 • Rp1.444,70/kWh)</option>
+            <option value="2200">2200 VA (R-1 • Rp1.444,70/kWh)</option>
+            <option value="3500">3500 VA (R-2 • Rp1.699,53/kWh)</option>
           </select>
         </div>
-        <button onclick="sendCapacity()">Set Kapasitas MCB</button>
+        <button onclick="sendCapacity()">Set Daya & Tarif</button>
 
         <button class="reset-btn" onclick="sendReset()">Reset MCB (RESET)</button>
       </div>
@@ -299,12 +299,23 @@
     const TOPIC_BASE = "WW_MONITOR_01";
     const BROKER_URL = "wss://test.mosquitto.org:8081";
 
+    // Tarif listrik PLN nonsubsidi rumah tangga berdasarkan kapasitas VA
+    const PLN_TARIFF_BY_VA = {
+      900: 1352.00,
+      1300: 1444.70,
+      2200: 1444.70,
+      3500: 1699.53
+    };
+
     const topicTelemetry = `${TOPIC_BASE}/telemetry`;
     const topicCmdLimit = `${TOPIC_BASE}/cmd/limit`;
     const topicCmdCap = `${TOPIC_BASE}/cmd/mcb_capacity`;
     const topicCmdReset = `${TOPIC_BASE}/cmd/mcb_reset`;
 
     let latencies = [];
+    let currentEnergyKWh = 0;
+    let currentTariffPerKWh = PLN_TARIFF_BY_VA[1300];
+
     const client = mqtt.connect(BROKER_URL, {
       clean: true,
       connectTimeout: 4000,
@@ -369,6 +380,14 @@
       });
     }
 
+    function syncTariffPreview() {
+      const cap = Number(document.getElementById("selectCap").value);
+      const tariff = PLN_TARIFF_BY_VA[cap] ?? 1444.70;
+      currentTariffPerKWh = tariff;
+      document.getElementById("valTariff").textContent = tariff.toFixed(2);
+      document.getElementById("valCost").textContent = formatRupiah(currentEnergyKWh * currentTariffPerKWh);
+    }
+
     client.on("connect", () => {
       connBadge.textContent = "Terhubung ke MQTT";
       connBadge.className = "badge ok";
@@ -393,15 +412,23 @@
         const d = JSON.parse(message.toString());
         const lat = updateLatency(d.txEpochMs);
 
+        const capVal = Number(d.mcbCapacityVA ?? 1300);
+        const tariffVal = PLN_TARIFF_BY_VA[capVal] ?? Number(d.tariffPerKWh ?? 1444.70);
+        const kwhVal = Number(d.energyKWh ?? 0);
+        const costVal = kwhVal * tariffVal;
+
+        currentEnergyKWh = kwhVal;
+        currentTariffPerKWh = tariffVal;
+
         document.getElementById("valPower").textContent = `${Number(d.power ?? 0).toFixed(1)} W`;
         document.getElementById("valVA").textContent = `${Number(d.apparentPowerVA ?? 0).toFixed(1)} VA`;
         document.getElementById("valVI").textContent = `${Number(d.voltage ?? 0).toFixed(1)} V / ${Number(d.current ?? 0).toFixed(3)} A`;
         document.getElementById("valPF").textContent = Number(d.powerFactor ?? 0.9).toFixed(2);
-        document.getElementById("valKWh").textContent = `${Number(d.energyKWh ?? 0).toFixed(6)} kWh`;
-        document.getElementById("valCost").textContent = formatRupiah(d.estimatedCostRp ?? 0);
-        document.getElementById("valTariff").textContent = Number(d.tariffPerKWh ?? 1444.7).toFixed(2);
+        document.getElementById("valKWh").textContent = `${kwhVal.toFixed(6)} kWh`;
+        document.getElementById("valCost").textContent = formatRupiah(costVal);
+        document.getElementById("valTariff").textContent = tariffVal.toFixed(2);
         document.getElementById("valLimit").textContent = Number(d.limitW ?? 1000).toFixed(0);
-        document.getElementById("valCap").textContent = Number(d.mcbCapacityVA ?? 1300).toFixed(0);
+        document.getElementById("valCap").textContent = capVal.toFixed(0);
         document.getElementById("valMCB").textContent = d.mcbTripped ? "TRIP" : "ON";
 
         const banner = document.getElementById("alertBanner");
@@ -415,7 +442,7 @@
         }
 
         const latStr = (lat !== undefined) ? `${lat} ms` : "no-NTP";
-        addLog(`P=${Number(d.power ?? 0).toFixed(1)}W | S=${Number(d.apparentPowerVA ?? 0).toFixed(1)}VA | MCB=${d.mcbTripped ? "TRIP" : "ON"} | Latensi=${latStr}`);
+        addLog(`P=${Number(d.power ?? 0).toFixed(1)}W | S=${Number(d.apparentPowerVA ?? 0).toFixed(1)}VA | Tarif=Rp${tariffVal.toFixed(2)} | MCB=${d.mcbTripped ? "TRIP" : "ON"} | Latensi=${latStr}`);
       } catch (e) {
         addLog("Gagal parsing JSON: " + e.message);
       }
@@ -429,8 +456,9 @@
 
     function sendCapacity() {
       const cap = document.getElementById("selectCap").value;
+      syncTariffPreview();
       client.publish(topicCmdCap, String(cap));
-      addLog(`Kirim kapasitas MCB: ${cap} VA`);
+      addLog(`Set daya rumah ${cap} VA (tarif Rp ${currentTariffPerKWh.toFixed(2)}/kWh)`);
     }
 
     function sendReset() {
