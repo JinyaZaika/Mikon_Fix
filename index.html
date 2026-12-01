@@ -11,39 +11,42 @@
 
 body {
   margin:0;
-  padding:16px;
+  padding:12px 16px;
   font-family:Arial,sans-serif;
   background:#f1f5f9;
   color:#1e293b;
 }
 
 .container {
-  max-width:1360px;
+  max-width:1380px;
   margin:0 auto;
+  min-height:calc(100vh - 24px);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
 }
 
 .topbar {
   background:#123b66;
   color:#ffffff;
-  padding:14px 18px;
-  border-radius:12px;
+  padding:11px 16px;
+  border-radius:11px;
   display:flex;
   justify-content:space-between;
   align-items:center;
   flex-wrap:wrap;
-  gap:12px;
-  margin-bottom:16px;
+  gap:10px;
 }
 
 .topbar h1 {
   margin:0;
-  font-size:20px;
+  font-size:18px;
   letter-spacing:0.3px;
 }
 
 .topbar .subtitle {
-  margin:3px 0 0;
-  font-size:12px;
+  margin:2px 0 0;
+  font-size:11px;
   color:#cbd5e1;
 }
 
@@ -51,7 +54,7 @@ body {
   display:flex;
   align-items:center;
   flex-wrap:wrap;
-  gap:10px;
+  gap:8px;
 }
 
 .notif-control {
@@ -59,7 +62,7 @@ body {
   align-items:center;
   gap:6px;
   background:rgba(255, 255, 255, 0.12);
-  padding:5px 10px;
+  padding:4px 10px;
   border-radius:999px;
   font-size:12px;
   color:#ffffff;
@@ -67,10 +70,10 @@ body {
 
 .notif-control select {
   width:auto;
-  padding:4px 8px;
+  padding:3px 8px;
   border-radius:999px;
   border:0;
-  font-size:12px;
+  font-size:11px;
   font-weight:bold;
   background:#ffffff;
   color:#123b66;
@@ -80,9 +83,9 @@ body {
 .status {
   background:#fee2e2;
   color:#991b1b;
-  padding:8px 14px;
+  padding:7px 12px;
   border-radius:999px;
-  font-size:12px;
+  font-size:11px;
   font-weight:bold;
 }
 
@@ -91,31 +94,39 @@ body {
   color:#166534;
 }
 
-/* Tata letak kotak utama 3 kolom */
+/* Grid utama 3 kolom memenuhi tinggi layar */
 .main-grid {
+  flex:1;
   display:grid;
-  grid-template-columns:300px 1fr 330px;
-  gap:16px;
-  align-items:start;
+  grid-template-columns:285px 1fr 315px;
+  gap:12px;
+  align-items:stretch;
 }
 
 .col-stack {
   display:flex;
   flex-direction:column;
-  gap:16px;
+  gap:12px;
+  height:100%;
 }
 
 .panel {
   background:#ffffff;
   border:1px solid #e2e8f0;
-  border-radius:12px;
-  padding:16px;
-  box-shadow:0 2px 10px rgba(15, 23, 42, 0.04);
+  border-radius:11px;
+  padding:13px 14px;
+  box-shadow:0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.panel-grow {
+  flex:1;
+  display:flex;
+  flex-direction:column;
 }
 
 .panel-title {
-  margin:0 0 12px;
-  font-size:15px;
+  margin:0 0 9px;
+  font-size:14px;
   font-weight:bold;
   color:#123b66;
   display:flex;
@@ -126,56 +137,55 @@ body {
 
 .small {
   color:#64748b;
-  font-size:12px;
-  line-height:1.4;
-  margin:6px 0;
+  font-size:11px;
+  line-height:1.35;
+  margin:4px 0;
 }
 
 .mini-grid-2 {
   display:grid;
   grid-template-columns:repeat(2, 1fr);
-  gap:10px;
+  gap:8px;
 }
 
 .mini-grid-4 {
   display:grid;
   grid-template-columns:repeat(4, 1fr);
-  gap:10px;
+  gap:8px;
 }
 
 .metric-box {
   background:#f8fafc;
   border:1px solid #e2e8f0;
-  border-radius:10px;
-  padding:12px;
+  border-radius:9px;
+  padding:9px 10px;
 }
 
 .metric-label {
   font-size:11px;
   color:#64748b;
-  margin-bottom:5px;
+  margin-bottom:3px;
 }
 
 .metric-value {
-  font-size:20px;
+  font-size:18px;
   font-weight:bold;
   color:#123b66;
 }
 
 .metric-unit {
-  font-size:11px;
+  font-size:10px;
   color:#64748b;
-  margin-top:3px;
+  margin-top:2px;
 }
 
-/* Kotak peringatan & pemulihan ringkas */
 .alert {
-  padding:10px 12px;
-  border-radius:10px;
+  padding:9px 11px;
+  border-radius:9px;
   background:#f0fdf4;
   border:1px solid #bbf7d0;
   display:flex;
-  gap:10px;
+  gap:8px;
   align-items:center;
 }
 
@@ -190,9 +200,9 @@ body {
 }
 
 .alert-icon {
-  font-size:11px;
+  font-size:10px;
   font-weight:bold;
-  padding:4px 8px;
+  padding:3px 7px;
   border-radius:6px;
   background:rgba(18, 59, 102, 0.1);
   color:#123b66;
@@ -200,22 +210,22 @@ body {
 }
 
 .alert-title {
-  font-size:13px;
+  font-size:12px;
   font-weight:bold;
 }
 
 .alert-message {
-  font-size:12px;
+  font-size:11px;
   color:#475569;
-  margin-top:2px;
+  margin-top:1px;
 }
 
 .recovery-row {
-  margin-top:10px;
+  margin-top:8px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
+  gap:8px;
   flex-wrap:wrap;
 }
 
@@ -223,7 +233,7 @@ label {
   display:block;
   font-size:11px;
   font-weight:bold;
-  margin:10px 0 4px;
+  margin:7px 0 3px;
   color:#475569;
 }
 
@@ -233,20 +243,20 @@ label:first-of-type {
 
 input, select {
   width:100%;
-  padding:8px 10px;
+  padding:6px 9px;
   border:1px solid #cbd5e1;
-  border-radius:8px;
+  border-radius:7px;
   background:#ffffff;
-  font-size:13px;
+  font-size:12px;
 }
 
 button {
   border:0;
-  border-radius:8px;
-  padding:9px 12px;
+  border-radius:7px;
+  padding:7px 11px;
   background:#2474bd;
   color:#ffffff;
-  font-size:12px;
+  font-size:11px;
   font-weight:bold;
   cursor:pointer;
 }
@@ -267,15 +277,15 @@ button:disabled {
 
 .full-btn {
   width:100%;
-  margin-top:12px;
+  margin-top:10px;
 }
 
 .progress {
-  height:10px;
+  height:9px;
   background:#e8edf4;
   border-radius:999px;
   overflow:hidden;
-  margin:8px 0;
+  margin:7px 0 5px;
 }
 
 .bar {
@@ -287,9 +297,17 @@ button:disabled {
 .bar.warn { background:#d69e2e; }
 .bar.danger { background:#dc4444; }
 
+.chart-wrap {
+  flex:1;
+  min-height:175px;
+  display:flex;
+  flex-direction:column;
+}
+
 canvas#powerChart {
+  flex:1;
   width:100%;
-  height:205px;
+  min-height:155px;
   display:block;
 }
 
@@ -297,24 +315,26 @@ canvas#powerChart {
   display:flex;
   justify-content:space-between;
   flex-wrap:wrap;
-  gap:10px;
-  font-size:12px;
+  gap:8px;
+  font-size:11px;
   color:#64748b;
-  margin-top:8px;
+  padding-top:6px;
 }
 
 .log-box {
-  max-height:175px;
+  flex:1;
+  min-height:95px;
+  max-height:165px;
   overflow-y:auto;
 }
 
 .log-item {
-  padding:8px 0;
+  padding:6px 0;
   border-bottom:1px solid #e2e8f0;
   display:flex;
   justify-content:space-between;
   gap:8px;
-  font-size:12px;
+  font-size:11px;
 }
 
 .log-item:last-child {
@@ -323,18 +343,44 @@ canvas#powerChart {
 
 .log-time {
   color:#64748b;
-  font-size:11px;
+  font-size:10px;
   white-space:nowrap;
 }
 
-footer {
+.team-bar {
+  background:#123b66;
+  color:#e2e8f0;
+  border-radius:9px;
+  padding:8px 14px;
   text-align:center;
-  color:#94a3b8;
-  font-size:12px;
-  padding:20px 0 8px;
+  font-size:11px;
+  letter-spacing:0.2px;
 }
 
-@media (max-width:1150px) {
+.team-input {
+  background:transparent;
+  border:none;
+  border-bottom:1px dashed rgba(255, 255, 255, 0.45);
+  color:#ffffff;
+  font-size:11px;
+  text-align:center;
+  width:100%;
+  max-width:780px;
+  padding:2px 6px;
+  outline:none;
+}
+
+.team-input::placeholder {
+  color:#cbd5e1;
+}
+
+@media (max-width:1180px) {
+  body {
+    padding:12px;
+  }
+  .container {
+    min-height:auto;
+  }
   .main-grid {
     grid-template-columns:1fr 1fr;
   }
@@ -378,10 +424,10 @@ footer {
     </div>
   </header>
 
-  <!-- KOTAK UTAMA 3 KOLOM -->
+  <!-- KOTAK UTAMA 3 KOLOM PAS SATU LAYAR -->
   <div class="main-grid">
 
-    <!-- KOLOM KIRI: PENGATURAN SISTEM (1 TOMBOL SIMPAN) -->
+    <!-- KOLOM KIRI: PENGATURAN SISTEM & DETEKSI PERINGATAN -->
     <div class="col-stack">
       <section class="panel">
         <div class="panel-title">Pengaturan Sistem</div>
@@ -406,7 +452,7 @@ footer {
         <button class="full-btn" onclick="saveAllSettings()">Simpan Semua Pengaturan</button>
       </section>
 
-      <section class="panel">
+      <section class="panel panel-grow">
         <div class="panel-title">Deteksi Peringatan &amp; Pemulihan</div>
         <div id="alertBanner" class="alert">
           <div class="alert-icon" id="alertIcon">OK</div>
@@ -425,7 +471,7 @@ footer {
       </section>
     </div>
 
-    <!-- KOLOM TENGAH (HIGHLIGHT UTAMA): REAL-TIME, STATUS SUPLAI & GRAFIK -->
+    <!-- KOLOM TENGAH: REAL-TIME, STATUS SUPLAI & GRAFIK PEMAKAIAN -->
     <div class="col-stack">
       <section class="panel">
         <div class="panel-title">Pemantauan Real-time</div>
@@ -479,18 +525,20 @@ footer {
         </div>
       </section>
 
-      <section class="panel">
+      <section class="panel panel-grow">
         <div class="panel-title">Grafik Pemakaian Historis (Daya Total)</div>
-        <canvas id="powerChart"></canvas>
-        <div class="chart-stats">
-          <span>Rata-rata: <strong id="averagePower">0 W</strong></span>
-          <span>Puncak: <strong id="peakPower">0 W</strong></span>
-          <span>Sampel: <strong id="sampleCount">0</strong></span>
+        <div class="chart-wrap">
+          <canvas id="powerChart"></canvas>
+          <div class="chart-stats">
+            <span>Rata-rata: <strong id="averagePower">0 W</strong></span>
+            <span>Puncak: <strong id="peakPower">0 W</strong></span>
+            <span>Sampel: <strong id="sampleCount">0</strong></span>
+          </div>
         </div>
       </section>
     </div>
 
-    <!-- KOLOM KANAN: LATENSI, RIWAYAT PERINGATAN (NAIK KE ATAS) & ANGGARAN -->
+    <!-- KOLOM KANAN: LATENSI, RIWAYAT PERINGATAN & ANGGARAN -->
     <div class="col-stack">
       <section class="panel">
         <div class="panel-title">
@@ -521,7 +569,7 @@ footer {
         </div>
       </section>
 
-      <section class="panel">
+      <section class="panel panel-grow">
         <div class="panel-title">Riwayat Peringatan</div>
         <div id="alertLog" class="log-box">
           <div class="small" style="margin:0;">Belum ada peringatan.</div>
@@ -562,8 +610,15 @@ footer {
 
   </div>
 
-  <footer>
-    WattWise - IoT Smart Energy Monitoring
+  <!-- BARIS NAMA & NIM ANGGOTA DI BAGIAN BAWAH -->
+  <footer class="team-bar">
+    <input
+      id="teamMembersInput"
+      class="team-input"
+      type="text"
+      placeholder="Dinda Gusti Pramisela (25/557609/SV/26200) · Kaliv Maryam K. A. (25/568535/SV/27487) · Raina Rabelva (25/562079/SV/26733)"
+      onchange="saveTeamMembers()"
+    />
   </footer>
 
 </div>
@@ -614,6 +669,7 @@ let capacity = getSaved("ww_capacity", 1300);
 let tariff = getSaved("ww_tariff", TARIFF_BY_VA[capacity] ?? 1444.70);
 let powerLimit = getSaved("ww_limit", 1000);
 let notifPreference = localStorage.getItem("ww_notif_pref") || "no";
+let teamMembers = localStorage.getItem("ww_team_members") || "";
 
 let sessionEnergyKWh = 0;
 let lastHistoryTime = 0;
@@ -662,6 +718,11 @@ function syncLimitDisplays(val) {
   $("budgetLimitMirror").textContent = val + " W";
 }
 
+function saveTeamMembers() {
+  teamMembers = $("teamMembersInput").value.trim();
+  localStorage.setItem("ww_team_members", teamMembers);
+}
+
 function loadSettings() {
   $("budgetInput").value = budget;
   $("tariffInput").value = tariff;
@@ -669,6 +730,7 @@ function loadSettings() {
   $("capacityInput").value = capacity;
   $("capacityDisplay").textContent = capacity;
   $("tariffRateDisplay").textContent = formatRate(tariff);
+  $("teamMembersInput").value = teamMembers;
   syncLimitDisplays(powerLimit);
 
   if ("Notification" in window && Notification.permission === "granted" && notifPreference === "yes") {
@@ -918,7 +980,7 @@ function drawChart() {
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   const width = Math.max(300, rect.width || canvas.clientWidth || 600);
-  const height = 205;
+  const height = Math.max(155, rect.height || canvas.clientHeight || 190);
 
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
@@ -929,8 +991,8 @@ function drawChart() {
 
   const left = 52;
   const right = 14;
-  const top = 14;
-  const bottom = 24;
+  const top = 12;
+  const bottom = 22;
   const chartWidth = Math.max(10, width - left - right);
   const chartHeight = Math.max(10, height - top - bottom);
 
@@ -950,7 +1012,7 @@ function drawChart() {
   }
 
   if (values.length < 2) {
-    ctx.fillText("Menunggu data historis...", left + 10, top + 24);
+    ctx.fillText("Menunggu data historis...", left + 10, top + 22);
     $("averagePower").textContent = "0 W";
     $("peakPower").textContent = "0 W";
     $("sampleCount").textContent = String(historyData.length);
