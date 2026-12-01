@@ -7,7 +7,7 @@
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 
 <style>
-- { box-sizing:border-box; }
+* { box-sizing:border-box; }
 
 body {
   margin:0;
@@ -230,7 +230,7 @@ footer {
   <div class="card">
     <div class="label">Daya Total</div>
     <div class="value" id="power">—</div>
-    <div class="unit">Watt (Daya Semu: <span id="apparentVA">—</span> VA)</div>
+    <div class="unit">Watt (Semu: <span id="apparentPower">—</span> VA)</div>
   </div>
 
   <div class="card">
@@ -272,7 +272,7 @@ footer {
   <div class="card">
     <div class="label">Kapasitas Rumah</div>
     <div class="value" id="capacityDisplay">1300</div>
-    <div class="unit">VA (Tarif: Rp <span id="tariffRateDisplay">1.444,70</span>/kWh)</div>
+    <div class="unit">VA</div>
   </div>
 
   <div class="card">
@@ -342,7 +342,7 @@ footer {
   <div class="card">
     <div class="label">Latensi Terkini</div>
     <div class="value" id="latencyCurrent">—</div>
-    <div class="unit" id="latencyMode">ms (menunggu paket)</div>
+    <div class="unit" id="latencySource">ms (menunggu paket)</div>
   </div>
 
   <div class="card">
@@ -360,7 +360,7 @@ footer {
   <div class="card">
     <div class="label">Latensi Maksimum</div>
     <div class="value" id="latencyMax">—</div>
-    <div class="unit">ms (<span id="latencySamples">0</span> sampel)</div>
+    <div class="unit">ms (<span id="latencyCount">0</span> sampel)</div>
   </div>
 
 </section>
@@ -417,7 +417,7 @@ footer {
     <input id="budgetInput" type="number" value="150000">
 
     <label for="tariffInput">Tarif listrik (Rp/kWh)</label>
-    <input id="tariffInput" type="number" step="0.01" value="1444.70">
+    <input id="tariffInput" type="number" step="0.01" value="1444.7">
 
     <button onclick="saveBudgetSettings()">
       Simpan Anggaran
@@ -446,7 +446,7 @@ footer {
 
     <label for="capacityInput">Pilih kapasitas (VA)</label>
 
-    <select id="capacityInput" onchange="applyTariffForCapacity()">
+    <select id="capacityInput" onchange="syncTariffWithCapacity()">
       <option value="900">900 VA (Rp1.352,00/kWh)</option>
       <option value="1300" selected>1.300 VA (Rp1.444,70/kWh)</option>
       <option value="2200">2.200 VA (Rp1.444,70/kWh)</option>
@@ -520,7 +520,7 @@ const LIMIT_TOPIC = TOPIC_BASE + "/cmd/limit";
 const CAPACITY_TOPIC = TOPIC_BASE + "/cmd/mcb_capacity";
 const RESET_TOPIC = TOPIC_BASE + "/cmd/mcb_reset";
 
-// Acuan tarif listrik per kWh berdasarkan kapasitas VA (1 Desember 2026)
+// Tarif per kWh berdasarkan kapasitas VA rumah tangga
 const TARIFF_BY_VA = {
   900: 1352.00,
   1300: 1444.70,
@@ -538,13 +538,6 @@ function rupiah(amount) {
   }).format(Number(amount) || 0);
 }
 
-function formatRate(rate) {
-  return Number(rate || 1444.70).toLocaleString("id-ID", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-}
-
 const getSaved = (key, fallback) => {
   const raw = localStorage.getItem(key);
   if (raw === null) return fallback;
@@ -559,11 +552,11 @@ let powerLimit = getSaved("ww_limit", 1000);
 
 let sessionEnergyKWh = 0;
 let lastHistoryTime = 0;
-let lastRxTime = 0;
+let lastPacketRxTime = 0;
 let lastAlertId = 0;
 let mcbTripped = false;
 let historyData = [];
-let latencyHistory = [];
+let latencyList = [];
 
 try {
   const parsed = JSON.parse(localStorage.getItem("ww_history") || "[]");
@@ -606,17 +599,16 @@ function loadSettings() {
   $("capacityInput").value = capacity;
   $("limitDisplay").textContent = powerLimit + " W";
   $("capacityDisplay").textContent = capacity;
-  $("tariffRateDisplay").textContent = formatRate(tariff);
 }
 
-function applyTariffForCapacity() {
+function syncTariffWithCapacity() {
   const cap = Number($("capacityInput").value);
-  const mappedTariff = TARIFF_BY_VA[cap] ?? 1444.70;
-  tariff = mappedTariff;
-  $("tariffInput").value = mappedTariff;
-  $("tariffRateDisplay").textContent = formatRate(mappedTariff);
-  localStorage.setItem("ww_tariff", String(tariff));
-  updateBudget();
+  if (TARIFF_BY_VA[cap] !== undefined) {
+    tariff = TARIFF_BY_VA[cap];
+    $("tariffInput").value = tariff;
+    localStorage.setItem("ww_tariff", String(tariff));
+    updateBudget();
+  }
 }
 
 function saveBudgetSettings() {
@@ -632,7 +624,6 @@ function saveBudgetSettings() {
   tariff = t;
   localStorage.setItem("ww_budget", String(budget));
   localStorage.setItem("ww_tariff", String(tariff));
-  $("tariffRateDisplay").textContent = formatRate(tariff);
   updateBudget();
   alert("Anggaran berhasil disimpan.");
 }
@@ -660,14 +651,13 @@ function savePowerLimit() {
 function saveCapacity() {
   const val = Number($("capacityInput").value);
   capacity = val;
-  tariff = TARIFF_BY_VA[val] ?? Number($("tariffInput").value) ?? 1444.70;
-
+  if (TARIFF_BY_VA[val] !== undefined) {
+    tariff = TARIFF_BY_VA[val];
+    $("tariffInput").value = tariff;
+    localStorage.setItem("ww_tariff", String(tariff));
+  }
   localStorage.setItem("ww_capacity", String(capacity));
-  localStorage.setItem("ww_tariff", String(tariff));
-
   $("capacityDisplay").textContent = String(capacity);
-  $("tariffInput").value = tariff;
-  $("tariffRateDisplay").textContent = formatRate(tariff);
   updateBudget();
 
   if (!client.connected) {
@@ -676,7 +666,7 @@ function saveCapacity() {
   }
 
   client.publish(CAPACITY_TOPIC, String(capacity));
-  alert("Kapasitas MCB simulasi dan tarif listrik berhasil dikirim.");
+  alert("Kapasitas MCB simulasi berhasil dikirim ke ESP32.");
 }
 
 function resetMCB() {
@@ -697,34 +687,34 @@ function resetMCB() {
 function updateLatency(data) {
   const now = Date.now();
   let lat = null;
-  let modeText = "ms (sinkron NTP txEpochMs)";
+  let sourceLabel = "ms (sinkron NTP txEpochMs)";
 
   if (data && Number(data.txEpochMs) > 0) {
     lat = Math.max(0, now - Number(data.txEpochMs));
-  } else if (lastRxTime > 0) {
-    lat = Math.max(0, now - lastRxTime);
-    modeText = "ms (delta interval terima)";
+  } else if (lastPacketRxTime > 0) {
+    lat = Math.max(0, now - lastPacketRxTime);
+    sourceLabel = "ms (selisih terima paket)";
   }
 
-  lastRxTime = now;
+  lastPacketRxTime = now;
 
   if (lat === null || !Number.isFinite(lat)) return;
 
-  latencyHistory.push(lat);
-  if (latencyHistory.length > 200) {
-    latencyHistory = latencyHistory.slice(-200);
+  latencyList.push(lat);
+  if (latencyList.length > 200) {
+    latencyList = latencyList.slice(-200);
   }
 
-  const avg = latencyHistory.reduce((acc, v) => acc + v, 0) / latencyHistory.length;
-  const min = Math.min(...latencyHistory);
-  const max = Math.max(...latencyHistory);
+  const avg = latencyList.reduce((acc, v) => acc + v, 0) / latencyList.length;
+  const min = Math.min(...latencyList);
+  const max = Math.max(...latencyList);
 
   $("latencyCurrent").textContent = Math.round(lat);
   $("latencyAvg").textContent = avg.toFixed(1);
   $("latencyMin").textContent = Math.round(min);
   $("latencyMax").textContent = Math.round(max);
-  $("latencySamples").textContent = String(latencyHistory.length);
-  $("latencyMode").textContent = modeText;
+  $("latencyCount").textContent = String(latencyList.length);
+  $("latencySource").textContent = sourceLabel;
 }
 
 function updateBudget() {
@@ -965,7 +955,7 @@ client.on("message", (topic, payload) => {
     : (voltage * current);
 
   $("power").textContent = power.toFixed(1);
-  $("apparentVA").textContent = vaVal.toFixed(1);
+  $("apparentPower").textContent = vaVal.toFixed(1);
   $("voltage").textContent = voltage.toFixed(1);
   $("current").textContent = current.toFixed(3);
 
@@ -984,7 +974,7 @@ client.on("message", (topic, payload) => {
     if (TARIFF_BY_VA[capacity] !== undefined) {
       tariff = TARIFF_BY_VA[capacity];
       $("tariffInput").value = tariff;
-      $("tariffRateDisplay").textContent = formatRate(tariff);
+      localStorage.setItem("ww_tariff", String(tariff));
     }
   }
 
