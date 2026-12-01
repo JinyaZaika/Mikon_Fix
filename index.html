@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WattWise — Dashboard Pemantauan & Latensi</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #334155;
+    }
+
+    .badge.ok { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid var(--ok); }
+    .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid var(--warn); }
+    .badge.danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid var(--danger); }
+
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-weight: 500;
+    }
+
+    .alert-banner.warn { border-color: var(--warn); background: rgba(245, 158, 11, 0.12); color: #fde68a; }
+    .alert-banner.danger { border-color: var(--danger); background: rgba(239, 68, 68, 0.14); color: #fecaca; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .card-title {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 170px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    input, select, button {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      background: #0284c7;
+      border-color: #0284c7;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    button.reset-btn {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    button.sec-btn {
+      background: #334155;
+      border-color: #475569;
+    }
+
+    .latency-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .log-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      max-height: 170px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .log-item { padding: 3px 0; border-bottom: 1px dashed #1e293b; }
+    .log-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>WattWise — Pemantauan Daya, Energi & Latensi</h1>
+        <div class="subtitle">Topik MQTT: <code id="topicDisplay">WW_MONITOR_01</code> • Broker: <code id="brokerDisplay">wss://test.mosquitto.org:8081</code></div>
+      </div>
+      <div id="connBadge" class="badge">Menghubungkan MQTT...</div>
+    </header>
+
+    <div id="alertBanner" class="alert-banner">Menunggu data telemetri dari ESP32 / Wokwi...</div>
+
+    <!-- METRIK KELISTRIKAN -->
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">Daya Aktif (P)</div>
+        <div class="card-value" id="valPower">0.0 W</div>
+        <div class="card-sub">Batas peringatan: <span id="valLimit">1000</span> W</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Daya Semu (S)</div>
+        <div class="card-value" id="valVA">0.0 VA</div>
+        <div class="card-sub">Kapasitas MCB: <span id="valCap">1300</span> VA • PF: <span id="valPF">0.90</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Tegangan & Arus</div>
+        <div class="card-value" id="valVI">0.0 V / 0.000 A</div>
+        <div class="card-sub">Status MCB: <span id="valMCB">ON</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Energi & Estimasi Biaya</div>
+        <div class="card-value" id="valKWh">0.000000 kWh</div>
+        <div class="card-sub">Estimasi: <strong id="valCost">Rp 0,00</strong> (@ Rp <span id="valTariff">1444.70</span>/kWh)</div>
+      </div>
+    </div>
+
+    <!-- LATENSI KE DASHBOARD -->
+    <div class="panel">
+      <h2>Pengukuran Latensi Telemetri ke Dashboard (UI)</h2>
+      <div class="subtitle">Dihitung dari selisih waktu terima di browser (<code>Date.now()</code>) dan waktu kirim tersinkron NTP (<code>txEpochMs</code>).</div>
+      <div class="latency-stats">
+        <div class="card">
+          <div class="card-title">Latensi Terkini</div>
+          <div class="card-value" id="latNow">- ms</div>
+          <div class="card-sub" id="latNote">Menunggu paket...</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Latensi Rata-rata</div>
+          <div class="card-value" id="latAvg">- ms</div>
+          <div class="card-sub">Sampel: <span id="latCount">0</span> paket</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Latensi Minimum</div>
+          <div class="card-value" id="latMin">- ms</div>
+          <div class="card-sub">Batas bawah teramati</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Latensi Maksimum</div>
+          <div class="card-value" id="latMax">- ms</div>
+          <div class="card-sub"><button class="sec-btn" onclick="resetLatencyStats()">Reset Statistik</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KONTROL PARAMETER -->
+    <div class="panel">
+      <h2>Kontrol Batas Daya, Kapasitas MCB & Reset</h2>
+      <div class="controls">
+        <div class="field">
+          <label for="inputLimit">Batas Peringatan Daya (W)</label>
+          <input id="inputLimit" type="number" min="100" max="5000" step="50" value="1000" />
+        </div>
+        <button onclick="sendLimit()">Kirim Batas (W)</button>
+
+        <div class="field">
+          <label for="selectCap">Kapasitas MCB (VA)</label>
+          <select id="selectCap">
+            <option value="900">900 VA</option>
+            <option value="1300" selected>1300 VA</option>
+            <option value="2200">2200 VA</option>
+            <option value="3500">3500 VA</option>
+          </select>
+        </div>
+        <button onclick="sendCapacity()">Set Kapasitas MCB</button>
+
+        <button class="reset-btn" onclick="sendReset()">Reset MCB (RESET)</button>
+      </div>
+    </div>
+
+    <!-- LOG TELEMETRI & LATENSI -->
+    <div class="panel">
+      <h2>Log Telemetri & Latensi</h2>
+      <div id="logBox" class="log-box"></div>
+    </div>
+  </div>
+
+  <script>
+    const TOPIC_BASE = "WW_MONITOR_01";
+    const BROKER_URL = "wss://test.mosquitto.org:8081";
+
+    const topicTelemetry = `${TOPIC_BASE}/telemetry`;
+    const topicCmdLimit = `${TOPIC_BASE}/cmd/limit`;
+    const topicCmdCap = `${TOPIC_BASE}/cmd/mcb_capacity`;
+    const topicCmdReset = `${TOPIC_BASE}/cmd/mcb_reset`;
+
+    let latencies = [];
+    const client = mqtt.connect(BROKER_URL, {
+      clean: true,
+      connectTimeout: 4000,
+      clientId: "WattWiseUI_" + Math.random().toString(16).slice(2, 8)
+    });
+
+    const connBadge = document.getElementById("connBadge");
+    const logBox = document.getElementById("logBox");
+
+    function addLog(text) {
+      const timeStr = new Date().toLocaleTimeString("id-ID");
+      const div = document.createElement("div");
+      div.className = "log-item";
+      div.textContent = `[${timeStr}] ${text}`;
+      logBox.prepend(div);
+      while (logBox.children.length > 40) {
+        logBox.removeChild(logBox.lastChild);
+      }
+    }
+
+    function resetLatencyStats() {
+      latencies = [];
+      document.getElementById("latNow").textContent = "- ms";
+      document.getElementById("latAvg").textContent = "- ms";
+      document.getElementById("latMin").textContent = "- ms";
+      document.getElementById("latMax").textContent = "- ms";
+      document.getElementById("latCount").textContent = "0";
+      addLog("Statistik latensi direset.");
+    }
+
+    function updateLatency(txEpochMs) {
+      const rxMs = Date.now();
+      const noteEl = document.getElementById("latNote");
+
+      if (!txEpochMs || Number(txEpochMs) <= 0) {
+        document.getElementById("latNow").textContent = "N/A";
+        noteEl.textContent = "Menunggu sinkronisasi NTP ESP32...";
+        return;
+      }
+
+      const lat = Math.max(0, rxMs - Number(txEpochMs));
+      latencies.push(lat);
+
+      const sum = latencies.reduce((a, b) => a + b, 0);
+      const avg = sum / latencies.length;
+      const min = Math.min(...latencies);
+      const max = Math.max(...latencies);
+
+      document.getElementById("latNow").textContent = `${lat} ms`;
+      document.getElementById("latAvg").textContent = `${avg.toFixed(1)} ms`;
+      document.getElementById("latMin").textContent = `${min} ms`;
+      document.getElementById("latMax").textContent = `${max} ms`;
+      document.getElementById("latCount").textContent = `${latencies.length}`;
+      noteEl.textContent = "Tersinkron NTP";
+      return lat;
+    }
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    client.on("connect", () => {
+      connBadge.textContent = "Terhubung ke MQTT";
+      connBadge.className = "badge ok";
+      client.subscribe(topicTelemetry);
+      addLog(`Terhubung & subscribe ke ${topicTelemetry}`);
+    });
+
+    client.on("reconnect", () => {
+      connBadge.textContent = "Menghubungkan ulang...";
+      connBadge.className = "badge warn";
+    });
+
+    client.on("error", (err) => {
+      connBadge.textContent = "Error MQTT";
+      connBadge.className = "badge danger";
+      addLog("Error MQTT: " + err.message);
+    });
+
+    client.on("message", (topic, message) => {
+      if (topic !== topicTelemetry) return;
+      try {
+        const d = JSON.parse(message.toString());
+        const lat = updateLatency(d.txEpochMs);
+
+        document.getElementById("valPower").textContent = `${Number(d.power ?? 0).toFixed(1)} W`;
+        document.getElementById("valVA").textContent = `${Number(d.apparentPowerVA ?? 0).toFixed(1)} VA`;
+        document.getElementById("valVI").textContent = `${Number(d.voltage ?? 0).toFixed(1)} V / ${Number(d.current ?? 0).toFixed(3)} A`;
+        document.getElementById("valPF").textContent = Number(d.powerFactor ?? 0.9).toFixed(2);
+        document.getElementById("valKWh").textContent = `${Number(d.energyKWh ?? 0).toFixed(6)} kWh`;
+        document.getElementById("valCost").textContent = formatRupiah(d.estimatedCostRp ?? 0);
+        document.getElementById("valTariff").textContent = Number(d.tariffPerKWh ?? 1444.7).toFixed(2);
+        document.getElementById("valLimit").textContent = Number(d.limitW ?? 1000).toFixed(0);
+        document.getElementById("valCap").textContent = Number(d.mcbCapacityVA ?? 1300).toFixed(0);
+        document.getElementById("valMCB").textContent = d.mcbTripped ? "TRIP" : "ON";
+
+        const banner = document.getElementById("alertBanner");
+        banner.textContent = d.alarmMessage || "Penggunaan listrik normal.";
+        if (d.mcbTripped) {
+          banner.className = "alert-banner danger";
+        } else if (d.alarmActive) {
+          banner.className = "alert-banner warn";
+        } else {
+          banner.className = "alert-banner";
+        }
+
+        const latStr = (lat !== undefined) ? `${lat} ms` : "no-NTP";
+        addLog(`P=${Number(d.power ?? 0).toFixed(1)}W | S=${Number(d.apparentPowerVA ?? 0).toFixed(1)}VA | MCB=${d.mcbTripped ? "TRIP" : "ON"} | Latensi=${latStr}`);
+      } catch (e) {
+        addLog("Gagal parsing JSON: " + e.message);
+      }
+    });
+
+    function sendLimit() {
+      const val = document.getElementById("inputLimit").value;
+      client.publish(topicCmdLimit, String(val));
+      addLog(`Kirim batas daya: ${val} W`);
+    }
+
+    function sendCapacity() {
+      const cap = document.getElementById("selectCap").value;
+      client.publish(topicCmdCap, String(cap));
+      addLog(`Kirim kapasitas MCB: ${cap} VA`);
+    }
+
+    function sendReset() {
+      client.publish(topicCmdReset, "RESET");
+      addLog("Kirim perintah RESET MCB");
+    }
+  </script>
+</body>
+</html>
