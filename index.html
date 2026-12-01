@@ -11,36 +11,47 @@
 
 body {
   margin:0;
-  padding:20px;
+  padding:16px;
   font-family:Arial,sans-serif;
-  background:#f3f6fb;
+  background:#f1f5f9;
   color:#1e293b;
 }
 
-.container { max-width:1150px; margin:auto; }
+.container {
+  max-width:1360px;
+  margin:0 auto;
+}
 
-header {
+.topbar {
+  background:#123b66;
+  color:#ffffff;
+  padding:14px 18px;
+  border-radius:12px;
   display:flex;
   justify-content:space-between;
   align-items:center;
   flex-wrap:wrap;
   gap:12px;
+  margin-bottom:16px;
 }
 
-h1 { color:#123b66; margin:0; }
-h2 { color:#123b66; font-size:19px; margin:25px 0 12px; }
+.topbar h1 {
+  margin:0;
+  font-size:20px;
+  letter-spacing:0.3px;
+}
 
-.subtitle,.small {
-  color:#64748b;
+.topbar .subtitle {
+  margin:3px 0 0;
   font-size:12px;
-  line-height:1.5;
+  color:#cbd5e1;
 }
 
 .status {
   background:#fee2e2;
   color:#991b1b;
-  padding:9px 14px;
-  border-radius:20px;
+  padding:8px 14px;
+  border-radius:999px;
   font-size:12px;
   font-weight:bold;
 }
@@ -50,46 +61,91 @@ h2 { color:#123b66; font-size:19px; margin:25px 0 12px; }
   color:#166534;
 }
 
-.grid {
+/* Tata letak kotak utama 3 kolom di desktop */
+.main-grid {
   display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:14px;
+  grid-template-columns:310px 1fr 330px;
+  gap:16px;
+  align-items:start;
 }
 
-.card {
-  background:white;
-  padding:18px;
-  border-radius:13px;
+.col-stack {
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.panel {
+  background:#ffffff;
   border:1px solid #e2e8f0;
-  box-shadow:0 3px 12px rgba(0,0,0,.04);
+  border-radius:12px;
+  padding:16px;
+  box-shadow:0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
-.label {
-  color:#64748b;
-  font-size:13px;
-  margin-bottom:9px;
-}
-
-.value {
-  color:#123b66;
-  font-size:26px;
+.panel-title {
+  margin:0 0 12px;
+  font-size:15px;
   font-weight:bold;
+  color:#123b66;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
 }
 
-.unit {
+.small {
   color:#64748b;
   font-size:12px;
-  margin-top:5px;
+  line-height:1.45;
+  margin:6px 0;
+}
+
+.mini-grid-2 {
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  gap:10px;
+}
+
+.mini-grid-4 {
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:10px;
+}
+
+.metric-box {
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:10px;
+  padding:12px;
+}
+
+.metric-label {
+  font-size:11px;
+  color:#64748b;
+  margin-bottom:5px;
+}
+
+.metric-value {
+  font-size:20px;
+  font-weight:bold;
+  color:#123b66;
+}
+
+.metric-unit {
+  font-size:11px;
+  color:#64748b;
+  margin-top:3px;
 }
 
 .alert {
-  margin-top:14px;
-  padding:16px;
-  border-radius:12px;
+  padding:12px 14px;
+  border-radius:10px;
   background:#f0fdf4;
   border:1px solid #bbf7d0;
   display:flex;
-  gap:12px;
+  gap:10px;
+  align-items:flex-start;
 }
 
 .alert.warning {
@@ -102,40 +158,58 @@ h2 { color:#123b66; font-size:19px; margin:25px 0 12px; }
   border-color:#fca5a5;
 }
 
-.alert-icon { font-size:24px; }
-.alert-title { font-weight:bold; margin-bottom:5px; }
-.alert-message { font-size:13px; color:#475569; line-height:1.5; }
+.alert-icon {
+  font-size:12px;
+  font-weight:bold;
+  padding:4px 8px;
+  border-radius:6px;
+  background:rgba(18, 59, 102, 0.1);
+  color:#123b66;
+  flex-shrink:0;
+}
 
-.settings {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
+.alert-title {
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:3px;
+}
+
+.alert-message {
+  font-size:12px;
+  color:#475569;
+  line-height:1.4;
 }
 
 label {
   display:block;
-  font-size:12px;
+  font-size:11px;
   font-weight:bold;
-  margin:12px 0 6px;
+  margin:10px 0 4px;
   color:#475569;
 }
 
-input,select {
+input, select {
   width:100%;
-  padding:10px;
+  padding:8px 10px;
   border:1px solid #cbd5e1;
   border-radius:8px;
-  background:white;
+  background:#ffffff;
+  font-size:13px;
 }
 
 button {
   border:0;
   border-radius:8px;
-  padding:11px 14px;
+  padding:9px 12px;
   background:#2474bd;
-  color:white;
+  color:#ffffff;
+  font-size:12px;
   font-weight:bold;
   cursor:pointer;
+}
+
+button:hover {
+  opacity:0.94;
 }
 
 button.secondary {
@@ -144,21 +218,21 @@ button.secondary {
 }
 
 button:disabled {
-  opacity:.45;
+  opacity:0.45;
   cursor:not-allowed;
 }
 
-.setting-card button {
+.full-btn {
   width:100%;
-  margin-top:12px;
+  margin-top:10px;
 }
 
 .progress {
-  height:12px;
+  height:10px;
   background:#e8edf4;
-  border-radius:20px;
+  border-radius:999px;
   overflow:hidden;
-  margin:12px 0;
+  margin:8px 0;
 }
 
 .bar {
@@ -170,39 +244,74 @@ button:disabled {
 .bar.warn { background:#d69e2e; }
 .bar.danger { background:#dc4444; }
 
-canvas {
+/* Baris bawah kotak-kotak: 1 grafik pemakaian + kotak ringkasan & riwayat */
+.bottom-grid {
+  display:grid;
+  grid-template-columns:1.55fr 1fr;
+  gap:16px;
+  margin-top:16px;
+  align-items:start;
+}
+
+canvas#powerChart {
   width:100%;
-  height:260px;
+  height:210px;
   display:block;
 }
 
+.log-box {
+  max-height:175px;
+  overflow-y:auto;
+}
+
 .log-item {
-  padding:10px 0;
+  padding:8px 0;
   border-bottom:1px solid #e2e8f0;
   display:flex;
   justify-content:space-between;
-  flex-wrap:wrap;
-  gap:10px;
-  font-size:13px;
+  gap:8px;
+  font-size:12px;
 }
 
-.log-time { color:#64748b; font-size:11px; }
+.log-item:last-child {
+  border-bottom:none;
+}
+
+.log-time {
+  color:#64748b;
+  font-size:11px;
+  white-space:nowrap;
+}
 
 footer {
   text-align:center;
   color:#94a3b8;
   font-size:12px;
-  padding:25px;
+  padding:20px 0 8px;
 }
 
-@media(max-width:800px) {
-  .grid { grid-template-columns:repeat(2,1fr); }
-  .settings { grid-template-columns:1fr; }
+@media (max-width:1150px) {
+  .main-grid {
+    grid-template-columns:1fr 1fr;
+  }
+  .col-stack:last-child {
+    grid-column:1 / -1;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  .bottom-grid {
+    grid-template-columns:1fr;
+  }
 }
 
-@media(max-width:450px) {
-  body { padding:12px; }
-  .value { font-size:22px; }
+@media (max-width:820px) {
+  .main-grid,
+  .col-stack:last-child {
+    grid-template-columns:1fr;
+  }
+  .mini-grid-4 {
+    grid-template-columns:repeat(2, 1fr);
+  }
 }
 </style>
 </head>
@@ -210,309 +319,225 @@ footer {
 <body>
 <div class="container">
 
-<header>
-  <div>
-    <h1>WattWise</h1>
-    <p class="subtitle">
-      Pemantauan dan Analisis Konsumsi Energi Rumah Tangga
-    </p>
-  </div>
-
-  <div id="mqttStatus" class="status">
-    MQTT: MENGHUBUNGKAN...
-  </div>
-</header>
-
-<h2>Pemantauan Real-time</h2>
-
-<section class="grid">
-
-  <div class="card">
-    <div class="label">Daya Total</div>
-    <div class="value" id="power">—</div>
-    <div class="unit">Watt (Semu: <span id="apparentPower">—</span> VA)</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Tegangan</div>
-    <div class="value" id="voltage">—</div>
-    <div class="unit">Volt</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Arus Total</div>
-    <div class="value" id="current">—</div>
-    <div class="unit">Ampere</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Energi Tercatat</div>
-    <div class="value" id="energy">0.0000</div>
-    <div class="unit">kWh (sesi Wokwi)</div>
-  </div>
-
-</section>
-
-<h2>Status Suplai Listrik</h2>
-
-<section class="grid">
-
-  <div class="card">
-    <div class="label">Status MCB</div>
-    <div class="value" id="mcbStatus">—</div>
-    <div class="unit">Status simulasi MCB PLN</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Suplai Listrik</div>
-    <div class="value" id="supplyStatus">—</div>
-    <div class="unit">Sisi beban rumah</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Kapasitas Rumah</div>
-    <div class="value" id="capacityDisplay">1300</div>
-    <div class="unit">VA</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Permintaan Beban Simulasi</div>
-    <div class="value" id="requestedPower">—</div>
-    <div class="unit">Watt dari potensiometer</div>
-  </div>
-
-</section>
-
-<h2>Deteksi dan Peringatan</h2>
-
-<div id="alertBanner" class="alert">
-  <div class="alert-icon" id="alertIcon">OK</div>
-  <div>
-    <div class="alert-title" id="alertTitle">
-      Penggunaan listrik normal
+  <header class="topbar">
+    <div>
+      <h1>WATTWISE — SMART ENERGY MONITORING</h1>
+      <p class="subtitle">Pemantauan Daya, Status MCB/VA, Anggaran, Latensi Telemetri &amp; Analisis Pemakaian</p>
     </div>
-    <div class="alert-message" id="alertMessage">
-      Menunggu data dari ESP32.
+    <div id="mqttStatus" class="status">MQTT: MENGHUBUNGKAN...</div>
+  </header>
+
+  <!-- KOTAK UTAMA 3 KOLOM -->
+  <div class="main-grid">
+
+    <!-- KOLOM KIRI: PENGATURAN SISTEM & NOTIFIKASI -->
+    <div class="col-stack">
+      <section class="panel">
+        <div class="panel-title">Pengaturan Sistem</div>
+
+        <label for="budgetInput">Anggaran bulanan (Rp)</label>
+        <input id="budgetInput" type="number" value="150000">
+
+        <label for="tariffInput">Tarif listrik PLN (Rp/kWh)</label>
+        <input id="tariffInput" type="number" step="0.01" value="1444.70">
+        <button class="full-btn" onclick="saveBudgetSettings()">Simpan Anggaran &amp; Tarif</button>
+
+        <label for="limitInput">Batas peringatan WattWise (Watt)</label>
+        <input id="limitInput" type="number" min="100" max="4000" value="1000">
+        <button class="full-btn" onclick="savePowerLimit()">Simpan Batas Daya</button>
+
+        <label for="capacityInput">Kapasitas sambungan rumah (VA)</label>
+        <select id="capacityInput" onchange="syncTariffWithCapacity()">
+          <option value="900">900 VA (Rp1.352,00/kWh)</option>
+          <option value="1300" selected>1.300 VA (Rp1.444,70/kWh)</option>
+          <option value="2200">2.200 VA (Rp1.444,70/kWh)</option>
+          <option value="3500">3.500 VA (Rp1.699,53/kWh)</option>
+        </select>
+        <button class="full-btn" onclick="saveCapacity()">Simpan Kapasitas VA</button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Notifikasi Browser</div>
+        <p class="small">Aktifkan notifikasi saat batas daya terlampaui atau MCB simulasi trip.</p>
+        <button class="secondary full-btn" onclick="enableNotifications()">Aktifkan Notifikasi</button>
+        <p id="notificationStatus" class="small">Notifikasi belum diaktifkan.</p>
+      </section>
     </div>
-  </div>
-</div>
 
-<div class="card" style="margin-top:14px">
-  <strong>Simulasi Pemulihan Suplai</strong>
+    <!-- KOLOM TENGAH: REAL-TIME, STATUS SUPLAI & PERINGATAN -->
+    <div class="col-stack">
+      <section class="panel">
+        <div class="panel-title">Pemantauan Real-time</div>
+        <div class="mini-grid-4">
+          <div class="metric-box">
+            <div class="metric-label">Daya Total</div>
+            <div class="metric-value" id="power">—</div>
+            <div class="metric-unit">Watt (<span id="apparentPower">—</span> VA)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Tegangan</div>
+            <div class="metric-value" id="voltage">—</div>
+            <div class="metric-unit">Volt</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Arus Total</div>
+            <div class="metric-value" id="current">—</div>
+            <div class="metric-unit">Ampere</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Energi Tercatat</div>
+            <div class="metric-value" id="energy">0.0000</div>
+            <div class="metric-unit">kWh (sesi Wokwi)</div>
+          </div>
+        </div>
+      </section>
 
-  <p class="small" id="mcbMessage">
-    MCB simulasi dalam kondisi normal.
-  </p>
+      <section class="panel">
+        <div class="panel-title">Status Suplai Listrik</div>
+        <div class="mini-grid-4">
+          <div class="metric-box">
+            <div class="metric-label">Status MCB</div>
+            <div class="metric-value" id="mcbStatus">—</div>
+            <div class="metric-unit">Simulasi MCB PLN</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Suplai Listrik</div>
+            <div class="metric-value" id="supplyStatus">—</div>
+            <div class="metric-unit">Sisi beban rumah</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Kapasitas Rumah</div>
+            <div class="metric-value" id="capacityDisplay">1300</div>
+            <div class="metric-unit">VA (Rp <span id="tariffRateDisplay">1.444,70</span>/kWh)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Permintaan Beban</div>
+            <div class="metric-value" id="requestedPower">—</div>
+            <div class="metric-unit">W (Batas: <span id="limitDisplay">1000 W</span>)</div>
+          </div>
+        </div>
+      </section>
 
-  <button id="resetMcbButton"
-          class="secondary"
-          onclick="resetMCB()"
-          disabled>
-    Simulasikan MCB Fisik Sudah Di-reset
-  </button>
+      <section class="panel">
+        <div class="panel-title">Deteksi Peringatan &amp; Pemulihan Suplai</div>
+        <div id="alertBanner" class="alert">
+          <div class="alert-icon" id="alertIcon">OK</div>
+          <div>
+            <div class="alert-title" id="alertTitle">Penggunaan listrik normal</div>
+            <div class="alert-message" id="alertMessage">Menunggu data dari ESP32.</div>
+          </div>
+        </div>
 
-  <p class="small">
-    Tombol ini hanya untuk demonstrasi Wokwi.
-    Pada produk asli, pengguna harus mereset MCB
-    fisik secara manual, lalu WattWise mendeteksi
-    tegangan kembali dan melanjutkan monitoring.
-  </p>
-</div>
+        <p id="mcbMessage" class="small">MCB simulasi dalam kondisi normal.</p>
+        <button id="resetMcbButton" class="secondary full-btn" onclick="resetMCB()" disabled>
+          Simulasikan MCB Fisik Sudah Di-reset
+        </button>
+        <p class="small">
+          Mode simulasi: potensiometer mewakili tegangan &amp; beban arus (1 detik nyata = 1 menit simulasi energi). Pada unit fisik, MCB di-reset manual setelah beban diturunkan.
+        </p>
+      </section>
+    </div>
 
-<div class="card" style="margin-top:14px">
-  <strong>Notifikasi Browser</strong>
-  <p class="small">
-    Aktifkan notifikasi agar browser dapat menampilkan
-    peringatan saat batas daya terlampaui atau MCB simulasi trip.
-  </p>
+    <!-- KOLOM KANAN: LATENSI & PENGELOLAAN ANGGARAN -->
+    <div class="col-stack">
+      <section class="panel">
+        <div class="panel-title">
+          <span>Latensi Telemetri (UI)</span>
+          <span class="small" id="latencySource">menunggu</span>
+        </div>
+        <div class="mini-grid-2">
+          <div class="metric-box">
+            <div class="metric-label">Latensi Terkini</div>
+            <div class="metric-value" id="latencyCurrent">—</div>
+            <div class="metric-unit">ms</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Latensi Rata-rata</div>
+            <div class="metric-value" id="latencyAvg">—</div>
+            <div class="metric-unit">ms (<span id="latencyCount">0</span> sampel)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Latensi Minimum</div>
+            <div class="metric-value" id="latencyMin">—</div>
+            <div class="metric-unit">ms</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Latensi Maksimum</div>
+            <div class="metric-value" id="latencyMax">—</div>
+            <div class="metric-unit">ms</div>
+          </div>
+        </div>
+      </section>
 
-  <button class="secondary" onclick="enableNotifications()">
-    Aktifkan Notifikasi
-  </button>
+      <section class="panel">
+        <div class="panel-title">Pengelolaan Anggaran</div>
+        <div class="mini-grid-2">
+          <div class="metric-box">
+            <div class="metric-label">Estimasi Biaya</div>
+            <div class="metric-value" id="cost">Rp0</div>
+            <div class="metric-unit">Energi sesi (kWh)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Sisa Anggaran</div>
+            <div class="metric-value" id="remaining">Rp150.000</div>
+            <div class="metric-unit">Bulanan</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Terpakai</div>
+            <div class="metric-value" id="budgetPercent">0.0%</div>
+            <div class="metric-unit" id="budgetState">Normal</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Batas Peringatan</div>
+            <div class="metric-value" id="budgetLimitMirror">1000 W</div>
+            <div class="metric-unit">Ambang daya aktif</div>
+          </div>
+        </div>
 
-  <span id="notificationStatus" class="small">
-    Notifikasi belum diaktifkan.
-  </span>
-</div>
+        <div class="progress">
+          <div id="budgetBar" class="bar"></div>
+        </div>
+        <div id="budgetDetail" class="small">Rp0 dari Rp150.000</div>
+        <p id="budgetNotice" class="small"></p>
+      </section>
+    </div>
 
-<h2>Latensi Telemetri ke Dashboard</h2>
-
-<section class="grid">
-
-  <div class="card">
-    <div class="label">Latensi Terkini</div>
-    <div class="value" id="latencyCurrent">—</div>
-    <div class="unit" id="latencySource">ms (menunggu paket)</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Latensi Rata-rata</div>
-    <div class="value" id="latencyAvg">—</div>
-    <div class="unit">ms</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Latensi Minimum</div>
-    <div class="value" id="latencyMin">—</div>
-    <div class="unit">ms</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Latensi Maksimum</div>
-    <div class="value" id="latencyMax">—</div>
-    <div class="unit">ms (<span id="latencyCount">0</span> sampel)</div>
-  </div>
-
-</section>
-
-<h2>Pengelolaan Anggaran</h2>
-
-<section class="grid">
-
-  <div class="card">
-    <div class="label">Estimasi Biaya</div>
-    <div class="value" id="cost">Rp0</div>
-    <div class="unit">Berdasarkan energi sesi (kWh)</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Sisa Anggaran</div>
-    <div class="value" id="remaining">Rp150.000</div>
-    <div class="unit">Anggaran bulanan</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Penggunaan Anggaran</div>
-    <div class="value" id="budgetPercent">0.0%</div>
-    <div class="unit" id="budgetState">Normal</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Batas Peringatan</div>
-    <div class="value" id="limitDisplay">1000 W</div>
-    <div class="unit">Pengaturan WattWise</div>
-  </div>
-
-</section>
-
-<div class="card" style="margin-top:14px">
-  <strong>Kemajuan Anggaran</strong>
-  <div class="progress">
-    <div id="budgetBar" class="bar"></div>
-  </div>
-  <div class="small" id="budgetDetail">
-    Rp0 dari Rp150.000
-  </div>
-  <p class="small" id="budgetNotice"></p>
-</div>
-
-<h2>Pengaturan Sistem</h2>
-
-<section class="settings">
-
-  <div class="card setting-card">
-    <strong>Pengaturan Anggaran</strong>
-
-    <label for="budgetInput">Anggaran bulanan (Rp)</label>
-    <input id="budgetInput" type="number" value="150000">
-
-    <label for="tariffInput">Tarif listrik (Rp/kWh)</label>
-    <input id="tariffInput" type="number" step="0.01" value="1444.7">
-
-    <button onclick="saveBudgetSettings()">
-      Simpan Anggaran
-    </button>
-  </div>
-
-  <div class="card setting-card">
-    <strong>Batas Peringatan WattWise</strong>
-
-    <label for="limitInput">Batas daya (Watt)</label>
-    <input id="limitInput" type="number"
-           min="100" max="4000" value="1000">
-
-    <p class="small">
-      WattWise memberi peringatan ketika daya
-      mencapai batas yang ditentukan.
-    </p>
-
-    <button onclick="savePowerLimit()">
-      Simpan Batas Daya
-    </button>
   </div>
 
-  <div class="card setting-card">
-    <strong>Kapasitas Sambungan Rumah</strong>
+  <!-- BARIS BAWAH: 1 GRAFIK PEMAKAIAN + RIWAYAT PERINGATAN & STATISTIK -->
+  <div class="bottom-grid">
+    <section class="panel">
+      <div class="panel-title">Analisis Pemakaian Historis (Daya Total)</div>
+      <p class="small">Grafik perubahan daya total (Watt) berdasarkan data telemetri ESP32.</p>
+      <canvas id="powerChart"></canvas>
+      <p class="small">
+        Rata-rata: <strong id="averagePower">0 W</strong>
+        &nbsp; | &nbsp;
+        Puncak: <strong id="peakPower">0 W</strong>
+        &nbsp; | &nbsp;
+        Sampel: <strong id="sampleCount">0</strong>
+      </p>
+      <p class="small">
+        Riwayat demonstrasi disimpan pada browser. Produk asli memerlukan database agar data dapat diakses dari perangkat berbeda.
+      </p>
+    </section>
 
-    <label for="capacityInput">Pilih kapasitas (VA)</label>
-
-    <select id="capacityInput" onchange="syncTariffWithCapacity()">
-      <option value="900">900 VA (Rp1.352,00/kWh)</option>
-      <option value="1300" selected>1.300 VA (Rp1.444,70/kWh)</option>
-      <option value="2200">2.200 VA (Rp1.444,70/kWh)</option>
-      <option value="3500">3.500 VA (Rp1.699,53/kWh)</option>
-    </select>
-
-    <p class="small">
-      Kapasitas ini digunakan untuk simulasi respons
-      MCB dan acuan tarif listrik per kWh, bukan untuk
-      mengubah MCB fisik.
-    </p>
-
-    <button onclick="saveCapacity()">
-      Simpan Kapasitas
-    </button>
+    <section class="panel">
+      <div class="panel-title">Riwayat Peringatan</div>
+      <div id="alertLog" class="log-box">
+        <div class="small">Belum ada peringatan.</div>
+      </div>
+    </section>
   </div>
 
-</section>
-
-<h2>Analisis Konsumsi Historis</h2>
-
-<div class="card">
-  <p class="small">
-    Grafik perubahan daya total berdasarkan data ESP32.
-  </p>
-
-  <canvas id="powerChart"></canvas>
-
-  <p class="small">
-    Rata-rata: <strong id="averagePower">0 W</strong>
-    &nbsp; | &nbsp;
-    Puncak: <strong id="peakPower">0 W</strong>
-    &nbsp; | &nbsp;
-    Sampel: <strong id="sampleCount">0</strong>
-  </p>
-
-  <p class="small">
-    Riwayat demonstrasi disimpan pada browser.
-    Produk asli memerlukan database agar data dapat
-    diakses dari perangkat berbeda.
-  </p>
-</div>
-
-<h2>Riwayat Peringatan</h2>
-
-<div class="card" id="alertLog">
-  <div class="small">Belum ada peringatan.</div>
-</div>
-
-<p class="small">
-  Mode demonstrasi Wokwi: potensiometer mewakili
-  permintaan daya total rumah. Tegangan normal
-  diasumsikan 220 V. Waktu energi dipercepat:
-  satu detik nyata mewakili satu menit simulasi.
-</p>
-
-<footer>
-  WattWise - IoT Smart Energy Monitoring
-</footer>
+  <footer>
+    WattWise - IoT Smart Energy Monitoring
+  </footer>
 
 </div>
 
 <script>
 const MQTT_BROKER = "wss://test.mosquitto.org:8081";
-
-// Samakan persis dengan TOPIC_BASE di sketch.ino
 const TOPIC_BASE = "WW_MONITOR_01";
 
 const TELEMETRY_TOPIC = TOPIC_BASE + "/telemetry";
@@ -520,7 +545,7 @@ const LIMIT_TOPIC = TOPIC_BASE + "/cmd/limit";
 const CAPACITY_TOPIC = TOPIC_BASE + "/cmd/mcb_capacity";
 const RESET_TOPIC = TOPIC_BASE + "/cmd/mcb_reset";
 
-// Tarif per kWh berdasarkan kapasitas VA rumah tangga
+// Tarif listrik PLN nonsubsidi rumah tangga per kWh (1 Desember 2026)
 const TARIFF_BY_VA = {
   900: 1352.00,
   1300: 1444.70,
@@ -536,6 +561,13 @@ function rupiah(amount) {
     currency: "IDR",
     maximumFractionDigits: 0
   }).format(Number(amount) || 0);
+}
+
+function formatRate(rate) {
+  return Number(rate || 1444.70).toLocaleString("id-ID", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 }
 
 const getSaved = (key, fallback) => {
@@ -592,13 +624,19 @@ client.on("error", err => {
   console.error("MQTT error:", err);
 });
 
+function syncLimitDisplays(val) {
+  $("limitDisplay").textContent = val + " W";
+  $("budgetLimitMirror").textContent = val + " W";
+}
+
 function loadSettings() {
   $("budgetInput").value = budget;
   $("tariffInput").value = tariff;
   $("limitInput").value = powerLimit;
   $("capacityInput").value = capacity;
-  $("limitDisplay").textContent = powerLimit + " W";
   $("capacityDisplay").textContent = capacity;
+  $("tariffRateDisplay").textContent = formatRate(tariff);
+  syncLimitDisplays(powerLimit);
 }
 
 function syncTariffWithCapacity() {
@@ -606,6 +644,7 @@ function syncTariffWithCapacity() {
   if (TARIFF_BY_VA[cap] !== undefined) {
     tariff = TARIFF_BY_VA[cap];
     $("tariffInput").value = tariff;
+    $("tariffRateDisplay").textContent = formatRate(tariff);
     localStorage.setItem("ww_tariff", String(tariff));
     updateBudget();
   }
@@ -614,18 +653,17 @@ function syncTariffWithCapacity() {
 function saveBudgetSettings() {
   const b = Number($("budgetInput").value);
   const t = Number($("tariffInput").value);
-
   if (!Number.isFinite(b) || !Number.isFinite(t) || b <= 0 || t <= 0) {
     alert("Masukkan nilai anggaran dan tarif yang valid.");
     return;
   }
-
   budget = b;
   tariff = t;
   localStorage.setItem("ww_budget", String(budget));
   localStorage.setItem("ww_tariff", String(tariff));
+  $("tariffRateDisplay").textContent = formatRate(tariff);
   updateBudget();
-  alert("Anggaran berhasil disimpan.");
+  alert("Anggaran dan tarif berhasil disimpan.");
 }
 
 function savePowerLimit() {
@@ -634,17 +672,10 @@ function savePowerLimit() {
     alert("Masukkan batas daya antara 100 sampai 4000 W.");
     return;
   }
-
   powerLimit = val;
   localStorage.setItem("ww_limit", String(powerLimit));
-  $("limitDisplay").textContent = powerLimit + " W";
-
-  if (!client.connected) {
-    alert("MQTT belum terhubung ke broker.");
-    return;
-  }
-
-  client.publish(LIMIT_TOPIC, String(powerLimit));
+  syncLimitDisplays(powerLimit);
+  if (client.connected) client.publish(LIMIT_TOPIC, String(powerLimit));
   alert("Batas peringatan berhasil dikirim ke ESP32.");
 }
 
@@ -654,58 +685,41 @@ function saveCapacity() {
   if (TARIFF_BY_VA[val] !== undefined) {
     tariff = TARIFF_BY_VA[val];
     $("tariffInput").value = tariff;
+    $("tariffRateDisplay").textContent = formatRate(tariff);
     localStorage.setItem("ww_tariff", String(tariff));
   }
   localStorage.setItem("ww_capacity", String(capacity));
   $("capacityDisplay").textContent = String(capacity);
   updateBudget();
-
-  if (!client.connected) {
-    alert("MQTT belum terhubung ke broker.");
-    return;
-  }
-
-  client.publish(CAPACITY_TOPIC, String(capacity));
-  alert("Kapasitas MCB simulasi berhasil dikirim ke ESP32.");
+  if (client.connected) client.publish(CAPACITY_TOPIC, String(capacity));
+  alert("Kapasitas MCB simulasi dan tarif listrik berhasil dikirim.");
 }
 
 function resetMCB() {
-  if (!client.connected) {
-    alert("MQTT belum terhubung ke broker.");
-    return;
-  }
-  if (!mcbTripped) {
-    alert("MCB simulasi belum trip.");
-    return;
-  }
-  const ok = confirm("Simulasikan bahwa beban sudah dikurangi dan MCB fisik sudah di-reset?");
-  if (!ok) return;
-
+  if (!client.connected || !mcbTripped) return;
+  if (!confirm("Simulasikan bahwa beban sudah dikurangi dan MCB fisik sudah di-reset?")) return;
   client.publish(RESET_TOPIC, "RESET");
 }
 
 function updateLatency(data) {
   const now = Date.now();
   let lat = null;
-  let sourceLabel = "ms (sinkron NTP txEpochMs)";
+  let sourceLabel = "NTP txEpochMs";
 
   if (data && Number(data.txEpochMs) > 0) {
     lat = Math.max(0, now - Number(data.txEpochMs));
   } else if (lastPacketRxTime > 0) {
     lat = Math.max(0, now - lastPacketRxTime);
-    sourceLabel = "ms (selisih terima paket)";
+    sourceLabel = "delta terima";
   }
-
   lastPacketRxTime = now;
 
   if (lat === null || !Number.isFinite(lat)) return;
 
   latencyList.push(lat);
-  if (latencyList.length > 200) {
-    latencyList = latencyList.slice(-200);
-  }
+  if (latencyList.length > 200) latencyList = latencyList.slice(-200);
 
-  const avg = latencyList.reduce((acc, v) => acc + v, 0) / latencyList.length;
+  const avg = latencyList.reduce((a, b) => a + b, 0) / latencyList.length;
   const min = Math.min(...latencyList);
   const max = Math.max(...latencyList);
 
@@ -767,13 +781,9 @@ function showNotification(title, message) {
 
 function addAlertLog(message, type) {
   const list = $("alertLog");
-  if (
-    list.children.length === 1 &&
-    list.firstElementChild.classList.contains("small")
-  ) {
+  if (list.children.length === 1 && list.firstElementChild.classList.contains("small")) {
     list.innerHTML = "";
   }
-
   const item = document.createElement("div");
   item.className = "log-item";
 
@@ -819,8 +829,7 @@ function updateStatus(data) {
     banner.className = "alert danger";
     $("alertIcon").textContent = "TRIP";
     $("alertTitle").textContent = "Suplai listrik terputus!";
-    $("alertMessage").textContent =
-      "Simulasi MCB PLN telah trip. Turunkan beban dan reset MCB fisik (atau tombol simulasi).";
+    $("alertMessage").textContent = "Simulasi MCB PLN telah trip. Turunkan beban dan reset MCB.";
   } else if (active && type === "LIMIT") {
     banner.className = "alert warning";
     $("alertIcon").textContent = "WARN";
@@ -854,10 +863,7 @@ function addHistory(power) {
     power: Number(power) || 0
   });
 
-  if (historyData.length > 1000) {
-    historyData = historyData.slice(-1000);
-  }
-
+  if (historyData.length > 1000) historyData = historyData.slice(-1000);
   localStorage.setItem("ww_history", JSON.stringify(historyData));
   drawChart();
 }
@@ -869,7 +875,7 @@ function drawChart() {
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   const width = Math.max(300, rect.width || canvas.clientWidth || 600);
-  const height = 260;
+  const height = 210;
 
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
@@ -881,7 +887,7 @@ function drawChart() {
   const left = 52;
   const right = 14;
   const top = 16;
-  const bottom = 28;
+  const bottom = 26;
   const chartWidth = Math.max(10, width - left - right);
   const chartHeight = Math.max(10, height - top - bottom);
 
@@ -964,7 +970,7 @@ client.on("message", (topic, payload) => {
 
   if (data.limitW !== undefined) {
     powerLimit = Number(data.limitW);
-    $("limitDisplay").textContent = powerLimit + " W";
+    syncLimitDisplays(powerLimit);
   }
 
   if (data.mcbCapacityVA !== undefined) {
@@ -974,6 +980,7 @@ client.on("message", (topic, payload) => {
     if (TARIFF_BY_VA[capacity] !== undefined) {
       tariff = TARIFF_BY_VA[capacity];
       $("tariffInput").value = tariff;
+      $("tariffRateDisplay").textContent = formatRate(tariff);
       localStorage.setItem("ww_tariff", String(tariff));
     }
   }
