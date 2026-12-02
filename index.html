@@ -98,7 +98,7 @@ body {
 .main-grid {
   flex:1;
   display:grid;
-  grid-template-columns:295px 1fr 320px;
+  grid-template-columns:305px 1fr 330px;
   gap:12px;
   align-items:stretch;
 }
@@ -114,7 +114,7 @@ body {
   background:#ffffff;
   border:1px solid #e2e8f0;
   border-radius:11px;
-  padding:12px 14px;
+  padding:13px 14px;
   box-shadow:0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
@@ -125,7 +125,7 @@ body {
 }
 
 .panel-title {
-  margin:0 0 8px;
+  margin:0 0 9px;
   font-size:13.5px;
   font-weight:bold;
   color:#123b66;
@@ -158,7 +158,10 @@ body {
   background:#f8fafc;
   border:1px solid #e2e8f0;
   border-radius:9px;
-  padding:9px 10px;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
 }
 
 .metric-label {
@@ -180,7 +183,7 @@ body {
 }
 
 .alert {
-  padding:8px 10px;
+  padding:9px 11px;
   border-radius:9px;
   background:#f0fdf4;
   border:1px solid #bbf7d0;
@@ -234,7 +237,7 @@ body {
   font-size:11px;
   font-weight:bold;
   color:#123b66;
-  padding-top:6px;
+  padding-top:8px;
   border-top:1px solid #e2e8f0;
   margin-bottom:4px;
 }
@@ -290,12 +293,20 @@ button:disabled {
   margin-top:10px;
 }
 
+.budget-body {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:8px;
+}
+
 .progress {
-  height:9px;
+  height:10px;
   background:#e8edf4;
   border-radius:999px;
   overflow:hidden;
-  margin:7px 0 5px;
+  margin:4px 0 2px;
 }
 
 .bar {
@@ -309,7 +320,7 @@ button:disabled {
 
 .chart-wrap {
   flex:1;
-  min-height:180px;
+  min-height:205px;
   display:flex;
   flex-direction:column;
 }
@@ -317,7 +328,7 @@ button:disabled {
 canvas#powerChart {
   flex:1;
   width:100%;
-  min-height:160px;
+  min-height:180px;
   display:block;
 }
 
@@ -333,13 +344,12 @@ canvas#powerChart {
 
 .log-box {
   flex:1;
-  min-height:70px;
-  max-height:125px;
+  min-height:85px;
   overflow-y:auto;
 }
 
 .log-item {
-  padding:5px 0;
+  padding:6px 0;
   border-bottom:1px solid #e2e8f0;
   display:flex;
   justify-content:space-between;
@@ -360,26 +370,28 @@ canvas#powerChart {
 .team-corner-box {
   background:#123b66;
   color:#ffffff;
-  border-radius:10px;
-  padding:9px 11px;
+  border-radius:11px;
+  padding:10px 12px;
+  box-shadow:0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .team-corner-label {
   font-size:10px;
   font-weight:bold;
   color:#cbd5e1;
-  margin-bottom:4px;
-  letter-spacing:0.2px;
+  margin-bottom:5px;
+  letter-spacing:0.3px;
 }
 
 .team-input {
-  background:rgba(255, 255, 255, 0.1);
+  background:rgba(255, 255, 255, 0.12);
   border:1px solid rgba(255, 255, 255, 0.25);
   border-radius:7px;
   color:#ffffff;
   font-size:11px;
+  line-height:1.4;
   width:100%;
-  padding:6px 8px;
+  padding:6px 9px;
   outline:none;
 }
 
@@ -589,33 +601,37 @@ canvas#powerChart {
 
       <section class="panel panel-grow">
         <div class="panel-title">Pengelolaan Anggaran</div>
-        <div class="mini-grid-2">
-          <div class="metric-box">
-            <div class="metric-label">Estimasi Biaya</div>
-            <div class="metric-value" id="cost">Rp0</div>
-            <div class="metric-unit">Energi sesi (kWh)</div>
+        <div class="budget-body">
+          <div class="mini-grid-2" style="flex:1;">
+            <div class="metric-box">
+              <div class="metric-label">Estimasi Biaya</div>
+              <div class="metric-value" id="cost">Rp0</div>
+              <div class="metric-unit">Energi sesi (kWh)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Sisa Anggaran</div>
+              <div class="metric-value" id="remaining">Rp150.000</div>
+              <div class="metric-unit">Bulanan</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Terpakai</div>
+              <div class="metric-value" id="budgetPercent">0.0%</div>
+              <div class="metric-unit" id="budgetState">Normal</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Batas Peringatan</div>
+              <div class="metric-value" id="budgetLimitMirror">1000 W</div>
+              <div class="metric-unit">Ambang daya aktif</div>
+            </div>
           </div>
-          <div class="metric-box">
-            <div class="metric-label">Sisa Anggaran</div>
-            <div class="metric-value" id="remaining">Rp150.000</div>
-            <div class="metric-unit">Bulanan</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Terpakai</div>
-            <div class="metric-value" id="budgetPercent">0.0%</div>
-            <div class="metric-unit" id="budgetState">Normal</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Batas Peringatan</div>
-            <div class="metric-value" id="budgetLimitMirror">1000 W</div>
-            <div class="metric-unit">Ambang daya aktif</div>
-          </div>
-        </div>
 
-        <div class="progress">
-          <div id="budgetBar" class="bar"></div>
+          <div>
+            <div class="progress">
+              <div id="budgetBar" class="bar"></div>
+            </div>
+            <div id="budgetDetail" class="small" style="margin:0;">Rp0 dari Rp150.000</div>
+          </div>
         </div>
-        <div id="budgetDetail" class="small" style="margin:0;">Rp0 dari Rp150.000</div>
       </section>
 
       <div class="team-corner-box">
@@ -624,6 +640,7 @@ canvas#powerChart {
           id="teamMembersInput"
           class="team-input"
           type="text"
+          value="Dinda Gusti Pramisela (25/557609/SV/26200) · Kaliv Maryam K. A. (25/568535/SV/27487) · Raina Rabelva (25/562079/SV/26733)"
           placeholder="Nama 1 (NIM) · Nama 2 (NIM) · Nama 3 (NIM)"
           onchange="saveTeamMembers()"
         />
@@ -650,6 +667,9 @@ const TARIFF_BY_VA = {
   2200: 1444.70,
   3500: 1699.53
 };
+
+const DEFAULT_TEAM_MEMBERS =
+  "Dinda Gusti Pramisela (25/557609/SV/26200) · Kaliv Maryam K. A. (25/568535/SV/27487) · Raina Rabelva (25/562079/SV/26733)";
 
 const $ = id => document.getElementById(id);
 
@@ -680,7 +700,7 @@ let capacity = getSaved("ww_capacity", 1300);
 let tariff = getSaved("ww_tariff", TARIFF_BY_VA[capacity] ?? 1444.70);
 let powerLimit = getSaved("ww_limit", 1000);
 let notifPreference = localStorage.getItem("ww_notif_pref") || "no";
-let teamMembers = localStorage.getItem("ww_team_members") || "";
+let teamMembers = localStorage.getItem("ww_team_members") || DEFAULT_TEAM_MEMBERS;
 
 let sessionEnergyKWh = 0;
 let lastHistoryTime = 0;
@@ -730,7 +750,8 @@ function syncLimitDisplays(val) {
 }
 
 function saveTeamMembers() {
-  teamMembers = $("teamMembersInput").value.trim();
+  teamMembers = $("teamMembersInput").value.trim() || DEFAULT_TEAM_MEMBERS;
+  $("teamMembersInput").value = teamMembers;
   localStorage.setItem("ww_team_members", teamMembers);
 }
 
@@ -991,7 +1012,7 @@ function drawChart() {
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   const width = Math.max(300, rect.width || canvas.clientWidth || 600);
-  const height = Math.max(160, rect.height || canvas.clientHeight || 195);
+  const height = Math.max(180, rect.height || canvas.clientHeight || 220);
 
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
