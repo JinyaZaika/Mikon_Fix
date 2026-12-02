@@ -94,20 +94,19 @@ body {
   color:#166534;
 }
 
-/* Grid utama 3 kolom memenuhi tinggi layar */
+/* Grid utama 3 kolom */
 .main-grid {
   flex:1;
   display:grid;
-  grid-template-columns:305px 1fr 330px;
+  grid-template-columns:305px 1fr 345px;
   gap:12px;
-  align-items:stretch;
+  align-items:start;
 }
 
 .col-stack {
   display:flex;
   flex-direction:column;
   gap:12px;
-  height:100%;
 }
 
 .panel {
@@ -116,12 +115,6 @@ body {
   border-radius:11px;
   padding:13px 14px;
   box-shadow:0 2px 8px rgba(15, 23, 42, 0.04);
-}
-
-.panel-grow {
-  flex:1;
-  display:flex;
-  flex-direction:column;
 }
 
 .panel-title {
@@ -159,9 +152,6 @@ body {
   border:1px solid #e2e8f0;
   border-radius:9px;
   padding:10px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
 }
 
 .metric-label {
@@ -293,20 +283,12 @@ button:disabled {
   margin-top:10px;
 }
 
-.budget-body {
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  gap:8px;
-}
-
 .progress {
-  height:10px;
+  height:9px;
   background:#e8edf4;
   border-radius:999px;
   overflow:hidden;
-  margin:4px 0 2px;
+  margin:8px 0 4px;
 }
 
 .bar {
@@ -319,16 +301,13 @@ button:disabled {
 .bar.danger { background:#dc4444; }
 
 .chart-wrap {
-  flex:1;
-  min-height:205px;
   display:flex;
   flex-direction:column;
 }
 
 canvas#powerChart {
-  flex:1;
   width:100%;
-  min-height:180px;
+  height:215px;
   display:block;
 }
 
@@ -343,8 +322,7 @@ canvas#powerChart {
 }
 
 .log-box {
-  flex:1;
-  min-height:85px;
+  max-height:150px;
   overflow-y:auto;
 }
 
@@ -367,36 +345,68 @@ canvas#powerChart {
   white-space:nowrap;
 }
 
-.team-corner-box {
-  background:#123b66;
-  color:#ffffff;
+/* Kotak besar Logo UGM + Nama Kelompok 3 baris sejajar */
+.team-ugm-panel {
+  background:#ffffff;
+  border:1px solid #e2e8f0;
   border-radius:11px;
-  padding:10px 12px;
-  box-shadow:0 2px 8px rgba(15, 23, 42, 0.08);
+  padding:14px;
+  box-shadow:0 2px 8px rgba(15, 23, 42, 0.04);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:12px;
 }
 
-.team-corner-label {
-  font-size:10px;
+.ugm-header {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding-bottom:10px;
+  border-bottom:1px solid #e2e8f0;
+}
+
+.ugm-logo-box {
+  width:54px;
+  height:54px;
+  border-radius:10px;
+  background:#073b68;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  padding:5px;
+}
+
+.ugm-inst-title {
+  font-size:12.5px;
   font-weight:bold;
-  color:#cbd5e1;
-  margin-bottom:5px;
-  letter-spacing:0.3px;
+  color:#073b68;
+  line-height:1.25;
 }
 
-.team-input {
-  background:rgba(255, 255, 255, 0.12);
-  border:1px solid rgba(255, 255, 255, 0.25);
-  border-radius:7px;
-  color:#ffffff;
+.ugm-inst-sub {
   font-size:11px;
-  line-height:1.4;
-  width:100%;
-  padding:6px 9px;
-  outline:none;
+  color:#64748b;
+  margin-top:2px;
 }
 
-.team-input::placeholder {
-  color:#cbd5e1;
+.member-lines {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.member-line {
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-left:4px solid #123b66;
+  border-radius:8px;
+  padding:8px 10px;
+  font-size:12px;
+  font-weight:bold;
+  color:#1e293b;
+  line-height:1.35;
 }
 
 @media (max-width:1180px) {
@@ -449,7 +459,7 @@ canvas#powerChart {
     </div>
   </header>
 
-  <!-- KOTAK UTAMA 3 KOLOM PAS SATU LAYAR -->
+  <!-- KOTAK UTAMA 3 KOLOM -->
   <div class="main-grid">
 
     <!-- KOLOM KIRI: PENGATURAN SISTEM + PERINGATAN & RIWAYAT PERINGATAN -->
@@ -477,7 +487,7 @@ canvas#powerChart {
         <button class="full-btn" onclick="saveAllSettings()">Simpan Semua Pengaturan</button>
       </section>
 
-      <section class="panel panel-grow">
+      <section class="panel">
         <div class="panel-title">Peringatan &amp; Pemulihan</div>
         <div id="alertBanner" class="alert">
           <div class="alert-icon" id="alertIcon">OK</div>
@@ -555,7 +565,7 @@ canvas#powerChart {
         </div>
       </section>
 
-      <section class="panel panel-grow">
+      <section class="panel">
         <div class="panel-title">Grafik Pemakaian Historis (Daya Total)</div>
         <div class="chart-wrap">
           <canvas id="powerChart"></canvas>
@@ -568,7 +578,7 @@ canvas#powerChart {
       </section>
     </div>
 
-    <!-- KOLOM KANAN: LATENSI, ANGGARAN & IDENTITAS TIM DI POJOK BAWAH -->
+    <!-- KOLOM KANAN: LATENSI, ANGGARAN (UKURAN NORMAL) & LOGO UGM + 3 BARIS NAMA -->
     <div class="col-stack">
       <section class="panel">
         <div class="panel-title">
@@ -599,52 +609,58 @@ canvas#powerChart {
         </div>
       </section>
 
-      <section class="panel panel-grow">
+      <section class="panel">
         <div class="panel-title">Pengelolaan Anggaran</div>
-        <div class="budget-body">
-          <div class="mini-grid-2" style="flex:1;">
-            <div class="metric-box">
-              <div class="metric-label">Estimasi Biaya</div>
-              <div class="metric-value" id="cost">Rp0</div>
-              <div class="metric-unit">Energi sesi (kWh)</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Sisa Anggaran</div>
-              <div class="metric-value" id="remaining">Rp150.000</div>
-              <div class="metric-unit">Bulanan</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Terpakai</div>
-              <div class="metric-value" id="budgetPercent">0.0%</div>
-              <div class="metric-unit" id="budgetState">Normal</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Batas Peringatan</div>
-              <div class="metric-value" id="budgetLimitMirror">1000 W</div>
-              <div class="metric-unit">Ambang daya aktif</div>
-            </div>
+        <div class="mini-grid-2">
+          <div class="metric-box">
+            <div class="metric-label">Estimasi Biaya</div>
+            <div class="metric-value" id="cost">Rp0</div>
+            <div class="metric-unit">Energi sesi (kWh)</div>
           </div>
-
-          <div>
-            <div class="progress">
-              <div id="budgetBar" class="bar"></div>
-            </div>
-            <div id="budgetDetail" class="small" style="margin:0;">Rp0 dari Rp150.000</div>
+          <div class="metric-box">
+            <div class="metric-label">Sisa Anggaran</div>
+            <div class="metric-value" id="remaining">Rp150.000</div>
+            <div class="metric-unit">Bulanan</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Terpakai</div>
+            <div class="metric-value" id="budgetPercent">0.0%</div>
+            <div class="metric-unit" id="budgetState">Normal</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Batas Peringatan</div>
+            <div class="metric-value" id="budgetLimitMirror">1000 W</div>
+            <div class="metric-unit">Ambang daya aktif</div>
           </div>
         </div>
+
+        <div class="progress">
+          <div id="budgetBar" class="bar"></div>
+        </div>
+        <div id="budgetDetail" class="small" style="margin:0;">Rp0 dari Rp150.000</div>
       </section>
 
-      <div class="team-corner-box">
-        <div class="team-corner-label">NAMA &amp; NIM ANGGOTA TIM</div>
-        <input
-          id="teamMembersInput"
-          class="team-input"
-          type="text"
-          value="Dinda Gusti Pramisela (25/557609/SV/26200) · Kaliv Maryam K. A. (25/568535/SV/27487) · Raina Rabelva (25/562079/SV/26733)"
-          placeholder="Nama 1 (NIM) · Nama 2 (NIM) · Nama 3 (NIM)"
-          onchange="saveTeamMembers()"
-        />
-      </div>
+      <section class="team-ugm-panel">
+        <div class="ugm-header">
+          <div class="ugm-logo-box" aria-label="Logo UGM">
+            <svg viewBox="0 0 64 64" width="42" height="42" role="img" aria-label="Emblem UGM">
+              <circle cx="32" cy="32" r="29" fill="none" stroke="#facc15" stroke-width="3"/>
+              <polygon points="32,10 38,24 53,24 41,33 46,48 32,39 18,48 23,33 11,24 26,24" fill="#facc15"/>
+              <text x="32" y="57" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold" font-family="Arial,sans-serif">UGM</text>
+            </svg>
+          </div>
+          <div>
+            <div class="ugm-inst-title">UNIVERSITAS GADJAH MADA</div>
+            <div class="ugm-inst-sub">Tim Pengembang WattWise — PKM-KC</div>
+          </div>
+        </div>
+
+        <div class="member-lines">
+          <div class="member-line">Dinda Gusti Pramisela (25/557609/SV/26200)</div>
+          <div class="member-line">Kaliv Maryam K. A. (25/568535/SV/27487)</div>
+          <div class="member-line">Raina Rabelva (25/562079/SV/26733)</div>
+        </div>
+      </section>
     </div>
 
   </div>
@@ -667,9 +683,6 @@ const TARIFF_BY_VA = {
   2200: 1444.70,
   3500: 1699.53
 };
-
-const DEFAULT_TEAM_MEMBERS =
-  "Dinda Gusti Pramisela (25/557609/SV/26200) · Kaliv Maryam K. A. (25/568535/SV/27487) · Raina Rabelva (25/562079/SV/26733)";
 
 const $ = id => document.getElementById(id);
 
@@ -700,7 +713,6 @@ let capacity = getSaved("ww_capacity", 1300);
 let tariff = getSaved("ww_tariff", TARIFF_BY_VA[capacity] ?? 1444.70);
 let powerLimit = getSaved("ww_limit", 1000);
 let notifPreference = localStorage.getItem("ww_notif_pref") || "no";
-let teamMembers = localStorage.getItem("ww_team_members") || DEFAULT_TEAM_MEMBERS;
 
 let sessionEnergyKWh = 0;
 let lastHistoryTime = 0;
@@ -749,12 +761,6 @@ function syncLimitDisplays(val) {
   $("budgetLimitMirror").textContent = val + " W";
 }
 
-function saveTeamMembers() {
-  teamMembers = $("teamMembersInput").value.trim() || DEFAULT_TEAM_MEMBERS;
-  $("teamMembersInput").value = teamMembers;
-  localStorage.setItem("ww_team_members", teamMembers);
-}
-
 function loadSettings() {
   $("budgetInput").value = budget;
   $("tariffInput").value = tariff;
@@ -762,7 +768,6 @@ function loadSettings() {
   $("capacityInput").value = capacity;
   $("capacityDisplay").textContent = capacity;
   $("tariffRateDisplay").textContent = formatRate(tariff);
-  $("teamMembersInput").value = teamMembers;
   syncLimitDisplays(powerLimit);
 
   if ("Notification" in window && Notification.permission === "granted" && notifPreference === "yes") {
@@ -1012,7 +1017,7 @@ function drawChart() {
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   const width = Math.max(300, rect.width || canvas.clientWidth || 600);
-  const height = Math.max(180, rect.height || canvas.clientHeight || 220);
+  const height = 215;
 
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
