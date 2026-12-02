@@ -29,7 +29,7 @@ body {
 .topbar {
   background:#123b66;
   color:#ffffff;
-  padding:11px 16px;
+  padding:10px 16px;
   border-radius:11px;
   display:flex;
   justify-content:space-between;
@@ -98,7 +98,7 @@ body {
 .main-grid {
   flex:1;
   display:grid;
-  grid-template-columns:285px 1fr 315px;
+  grid-template-columns:295px 1fr 320px;
   gap:12px;
   align-items:stretch;
 }
@@ -114,7 +114,7 @@ body {
   background:#ffffff;
   border:1px solid #e2e8f0;
   border-radius:11px;
-  padding:13px 14px;
+  padding:12px 14px;
   box-shadow:0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
@@ -125,8 +125,8 @@ body {
 }
 
 .panel-title {
-  margin:0 0 9px;
-  font-size:14px;
+  margin:0 0 8px;
+  font-size:13.5px;
   font-weight:bold;
   color:#123b66;
   display:flex;
@@ -180,7 +180,7 @@ body {
 }
 
 .alert {
-  padding:9px 11px;
+  padding:8px 10px;
   border-radius:9px;
   background:#f0fdf4;
   border:1px solid #bbf7d0;
@@ -222,11 +222,21 @@ body {
 
 .recovery-row {
   margin-top:8px;
+  margin-bottom:8px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
   flex-wrap:wrap;
+}
+
+.history-subhead {
+  font-size:11px;
+  font-weight:bold;
+  color:#123b66;
+  padding-top:6px;
+  border-top:1px solid #e2e8f0;
+  margin-bottom:4px;
 }
 
 label {
@@ -253,7 +263,7 @@ input, select {
 button {
   border:0;
   border-radius:7px;
-  padding:7px 11px;
+  padding:6px 10px;
   background:#2474bd;
   color:#ffffff;
   font-size:11px;
@@ -299,7 +309,7 @@ button:disabled {
 
 .chart-wrap {
   flex:1;
-  min-height:175px;
+  min-height:180px;
   display:flex;
   flex-direction:column;
 }
@@ -307,7 +317,7 @@ button:disabled {
 canvas#powerChart {
   flex:1;
   width:100%;
-  min-height:155px;
+  min-height:160px;
   display:block;
 }
 
@@ -323,13 +333,13 @@ canvas#powerChart {
 
 .log-box {
   flex:1;
-  min-height:95px;
-  max-height:165px;
+  min-height:70px;
+  max-height:125px;
   overflow-y:auto;
 }
 
 .log-item {
-  padding:6px 0;
+  padding:5px 0;
   border-bottom:1px solid #e2e8f0;
   display:flex;
   justify-content:space-between;
@@ -347,26 +357,29 @@ canvas#powerChart {
   white-space:nowrap;
 }
 
-.team-bar {
+.team-corner-box {
   background:#123b66;
-  color:#e2e8f0;
-  border-radius:9px;
-  padding:8px 14px;
-  text-align:center;
-  font-size:11px;
+  color:#ffffff;
+  border-radius:10px;
+  padding:9px 11px;
+}
+
+.team-corner-label {
+  font-size:10px;
+  font-weight:bold;
+  color:#cbd5e1;
+  margin-bottom:4px;
   letter-spacing:0.2px;
 }
 
 .team-input {
-  background:transparent;
-  border:none;
-  border-bottom:1px dashed rgba(255, 255, 255, 0.45);
+  background:rgba(255, 255, 255, 0.1);
+  border:1px solid rgba(255, 255, 255, 0.25);
+  border-radius:7px;
   color:#ffffff;
   font-size:11px;
-  text-align:center;
   width:100%;
-  max-width:780px;
-  padding:2px 6px;
+  padding:6px 8px;
   outline:none;
 }
 
@@ -427,7 +440,7 @@ canvas#powerChart {
   <!-- KOTAK UTAMA 3 KOLOM PAS SATU LAYAR -->
   <div class="main-grid">
 
-    <!-- KOLOM KIRI: PENGATURAN SISTEM & DETEKSI PERINGATAN -->
+    <!-- KOLOM KIRI: PENGATURAN SISTEM + PERINGATAN & RIWAYAT PERINGATAN -->
     <div class="col-stack">
       <section class="panel">
         <div class="panel-title">Pengaturan Sistem</div>
@@ -453,7 +466,7 @@ canvas#powerChart {
       </section>
 
       <section class="panel panel-grow">
-        <div class="panel-title">Deteksi Peringatan &amp; Pemulihan</div>
+        <div class="panel-title">Peringatan &amp; Pemulihan</div>
         <div id="alertBanner" class="alert">
           <div class="alert-icon" id="alertIcon">OK</div>
           <div>
@@ -467,6 +480,11 @@ canvas#powerChart {
           <button id="resetMcbButton" class="secondary" onclick="resetMCB()" disabled>
             Reset MCB Simulasi
           </button>
+        </div>
+
+        <div class="history-subhead">Riwayat Peringatan</div>
+        <div id="alertLog" class="log-box">
+          <div class="small" style="margin:0;">Belum ada peringatan.</div>
         </div>
       </section>
     </div>
@@ -538,7 +556,7 @@ canvas#powerChart {
       </section>
     </div>
 
-    <!-- KOLOM KANAN: LATENSI, RIWAYAT PERINGATAN & ANGGARAN -->
+    <!-- KOLOM KANAN: LATENSI, ANGGARAN & IDENTITAS TIM DI POJOK BAWAH -->
     <div class="col-stack">
       <section class="panel">
         <div class="panel-title">
@@ -570,13 +588,6 @@ canvas#powerChart {
       </section>
 
       <section class="panel panel-grow">
-        <div class="panel-title">Riwayat Peringatan</div>
-        <div id="alertLog" class="log-box">
-          <div class="small" style="margin:0;">Belum ada peringatan.</div>
-        </div>
-      </section>
-
-      <section class="panel">
         <div class="panel-title">Pengelolaan Anggaran</div>
         <div class="mini-grid-2">
           <div class="metric-box">
@@ -606,20 +617,20 @@ canvas#powerChart {
         </div>
         <div id="budgetDetail" class="small" style="margin:0;">Rp0 dari Rp150.000</div>
       </section>
+
+      <div class="team-corner-box">
+        <div class="team-corner-label">NAMA &amp; NIM ANGGOTA TIM</div>
+        <input
+          id="teamMembersInput"
+          class="team-input"
+          type="text"
+          placeholder="Nama 1 (NIM) · Nama 2 (NIM) · Nama 3 (NIM)"
+          onchange="saveTeamMembers()"
+        />
+      </div>
     </div>
 
   </div>
-
-  <!-- BARIS NAMA & NIM ANGGOTA DI BAGIAN BAWAH -->
-  <footer class="team-bar">
-    <input
-      id="teamMembersInput"
-      class="team-input"
-      type="text"
-      placeholder="Dinda Gusti Pramisela (25/557609/SV/26200) · Kaliv Maryam K. A. (25/568535/SV/27487) · Raina Rabelva (25/562079/SV/26733)"
-      onchange="saveTeamMembers()"
-    />
-  </footer>
 
 </div>
 
@@ -632,7 +643,7 @@ const LIMIT_TOPIC = TOPIC_BASE + "/cmd/limit";
 const CAPACITY_TOPIC = TOPIC_BASE + "/cmd/mcb_capacity";
 const RESET_TOPIC = TOPIC_BASE + "/cmd/mcb_reset";
 
-// Tarif listrik PLN nonsubsidi rumah tangga per kWh (1 Desember 2026)
+// Tarif listrik PLN nonsubsidi rumah tangga per kWh (berlaku 1 Desember 2026)
 const TARIFF_BY_VA = {
   900: 1352.00,
   1300: 1444.70,
@@ -980,7 +991,7 @@ function drawChart() {
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   const width = Math.max(300, rect.width || canvas.clientWidth || 600);
-  const height = Math.max(155, rect.height || canvas.clientHeight || 190);
+  const height = Math.max(160, rect.height || canvas.clientHeight || 195);
 
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
