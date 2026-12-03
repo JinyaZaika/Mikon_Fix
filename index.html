@@ -9,28 +9,37 @@
 <style>
 * { box-sizing:border-box; }
 
-body {
+html, body {
   margin:0;
-  padding:12px 16px;
+  padding:0;
+  min-height:100%;
   font-family:Arial,sans-serif;
   background:#f1f5f9;
   color:#1e293b;
 }
 
-.container {
-  max-width:1380px;
-  margin:0 auto;
-  min-height:calc(100vh - 24px);
+body {
+  padding:10px 14px;
   display:flex;
   flex-direction:column;
-  gap:12px;
+}
+
+.container {
+  width:100%;
+  max-width:1420px;
+  margin:0 auto;
+  flex:1;
+  min-height:calc(100vh - 20px);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
 }
 
 .topbar {
   background:#123b66;
   color:#ffffff;
-  padding:10px 16px;
-  border-radius:11px;
+  padding:9px 16px;
+  border-radius:10px;
   display:flex;
   justify-content:space-between;
   align-items:center;
@@ -40,7 +49,7 @@ body {
 
 .topbar h1 {
   margin:0;
-  font-size:18px;
+  font-size:17px;
   letter-spacing:0.3px;
 }
 
@@ -64,13 +73,13 @@ body {
   background:rgba(255, 255, 255, 0.12);
   padding:4px 10px;
   border-radius:999px;
-  font-size:12px;
+  font-size:11.5px;
   color:#ffffff;
 }
 
 .notif-control select {
   width:auto;
-  padding:3px 8px;
+  padding:2px 8px;
   border-radius:999px;
   border:0;
   font-size:11px;
@@ -83,7 +92,7 @@ body {
 .status {
   background:#fee2e2;
   color:#991b1b;
-  padding:7px 12px;
+  padding:6px 12px;
   border-radius:999px;
   font-size:11px;
   font-weight:bold;
@@ -94,32 +103,42 @@ body {
   color:#166534;
 }
 
-/* Grid utama 3 kolom */
+/* Grid utama 3 kolom memenuhi tinggi layar sampai mentok bawah */
 .main-grid {
   flex:1;
   display:grid;
-  grid-template-columns:305px 1fr 345px;
-  gap:12px;
-  align-items:start;
+  grid-template-columns:300px 1fr 345px;
+  gap:10px;
+  align-items:stretch;
+  min-height:0;
 }
 
 .col-stack {
   display:flex;
   flex-direction:column;
-  gap:12px;
+  gap:10px;
+  height:100%;
+  min-height:0;
 }
 
 .panel {
   background:#ffffff;
   border:1px solid #e2e8f0;
-  border-radius:11px;
-  padding:13px 14px;
+  border-radius:10px;
+  padding:11px 13px;
   box-shadow:0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
+.panel-grow {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+
 .panel-title {
-  margin:0 0 9px;
-  font-size:13.5px;
+  margin:0 0 8px;
+  font-size:13px;
   font-weight:bold;
   color:#123b66;
   display:flex;
@@ -131,8 +150,8 @@ body {
 .small {
   color:#64748b;
   font-size:11px;
-  line-height:1.35;
-  margin:4px 0;
+  line-height:1.3;
+  margin:3px 0;
 }
 
 .mini-grid-2 {
@@ -150,18 +169,18 @@ body {
 .metric-box {
   background:#f8fafc;
   border:1px solid #e2e8f0;
-  border-radius:9px;
-  padding:10px;
+  border-radius:8px;
+  padding:8px 10px;
 }
 
 .metric-label {
-  font-size:11px;
+  font-size:10.5px;
   color:#64748b;
-  margin-bottom:3px;
+  margin-bottom:2px;
 }
 
 .metric-value {
-  font-size:18px;
+  font-size:17px;
   font-weight:bold;
   color:#123b66;
 }
@@ -173,8 +192,8 @@ body {
 }
 
 .alert {
-  padding:9px 11px;
-  border-radius:9px;
+  padding:8px 10px;
+  border-radius:8px;
   background:#f0fdf4;
   border:1px solid #bbf7d0;
   display:flex;
@@ -214,8 +233,8 @@ body {
 }
 
 .recovery-row {
-  margin-top:8px;
-  margin-bottom:8px;
+  margin-top:7px;
+  margin-bottom:7px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -227,16 +246,16 @@ body {
   font-size:11px;
   font-weight:bold;
   color:#123b66;
-  padding-top:8px;
+  padding-top:7px;
   border-top:1px solid #e2e8f0;
   margin-bottom:4px;
 }
 
 label {
   display:block;
-  font-size:11px;
+  font-size:10.5px;
   font-weight:bold;
-  margin:7px 0 3px;
+  margin:6px 0 2px;
   color:#475569;
 }
 
@@ -246,7 +265,7 @@ label:first-of-type {
 
 input, select {
   width:100%;
-  padding:6px 9px;
+  padding:5px 8px;
   border:1px solid #cbd5e1;
   border-radius:7px;
   background:#ffffff;
@@ -280,15 +299,15 @@ button:disabled {
 
 .full-btn {
   width:100%;
-  margin-top:10px;
+  margin-top:8px;
 }
 
 .progress {
-  height:9px;
+  height:8px;
   background:#e8edf4;
   border-radius:999px;
   overflow:hidden;
-  margin:8px 0 4px;
+  margin:7px 0 3px;
 }
 
 .bar {
@@ -301,13 +320,16 @@ button:disabled {
 .bar.danger { background:#dc4444; }
 
 .chart-wrap {
+  flex:1;
+  min-height:170px;
   display:flex;
   flex-direction:column;
 }
 
 canvas#powerChart {
+  flex:1;
   width:100%;
-  height:215px;
+  min-height:150px;
   display:block;
 }
 
@@ -318,16 +340,17 @@ canvas#powerChart {
   gap:8px;
   font-size:11px;
   color:#64748b;
-  padding-top:6px;
+  padding-top:5px;
 }
 
 .log-box {
-  max-height:150px;
+  flex:1;
+  min-height:60px;
   overflow-y:auto;
 }
 
 .log-item {
-  padding:6px 0;
+  padding:5px 0;
   border-bottom:1px solid #e2e8f0;
   display:flex;
   justify-content:space-between;
@@ -345,68 +368,52 @@ canvas#powerChart {
   white-space:nowrap;
 }
 
-/* Kotak besar Logo UGM + Nama Kelompok 3 baris sejajar */
+/* Kotak bawah kanan: Logo UGM di tengah + 3 baris nama */
 .team-ugm-panel {
+  flex:1;
   background:#ffffff;
   border:1px solid #e2e8f0;
-  border-radius:11px;
-  padding:14px;
+  border-radius:10px;
+  padding:12px 14px;
   box-shadow:0 2px 8px rgba(15, 23, 42, 0.04);
   display:flex;
   flex-direction:column;
-  justify-content:center;
-  gap:12px;
-}
-
-.ugm-header {
-  display:flex;
   align-items:center;
-  gap:12px;
-  padding-bottom:10px;
-  border-bottom:1px solid #e2e8f0;
+  justify-content:center;
+  gap:10px;
+  min-height:0;
 }
 
-.ugm-logo-box {
-  width:54px;
-  height:54px;
-  border-radius:10px;
-  background:#073b68;
+.ugm-logo-center {
   display:flex;
   align-items:center;
   justify-content:center;
-  flex-shrink:0;
-  padding:5px;
 }
 
-.ugm-inst-title {
-  font-size:12.5px;
-  font-weight:bold;
-  color:#073b68;
-  line-height:1.25;
-}
-
-.ugm-inst-sub {
-  font-size:11px;
-  color:#64748b;
-  margin-top:2px;
+.ugm-logo-center img {
+  width:82px;
+  height:82px;
+  object-fit:contain;
+  display:block;
 }
 
 .member-lines {
+  width:100%;
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:6px;
 }
 
 .member-line {
   background:#f8fafc;
   border:1px solid #e2e8f0;
-  border-left:4px solid #123b66;
-  border-radius:8px;
-  padding:8px 10px;
+  border-radius:7px;
+  padding:6px 10px;
   font-size:12px;
   font-weight:bold;
-  color:#1e293b;
-  line-height:1.35;
+  color:#123b66;
+  text-align:center;
+  line-height:1.3;
 }
 
 @media (max-width:1180px) {
@@ -459,7 +466,7 @@ canvas#powerChart {
     </div>
   </header>
 
-  <!-- KOTAK UTAMA 3 KOLOM -->
+  <!-- KOTAK UTAMA 3 KOLOM MENTOK SAMPAI BAWAH LAYAR -->
   <div class="main-grid">
 
     <!-- KOLOM KIRI: PENGATURAN SISTEM + PERINGATAN & RIWAYAT PERINGATAN -->
@@ -487,7 +494,7 @@ canvas#powerChart {
         <button class="full-btn" onclick="saveAllSettings()">Simpan Semua Pengaturan</button>
       </section>
 
-      <section class="panel">
+      <section class="panel panel-grow">
         <div class="panel-title">Peringatan &amp; Pemulihan</div>
         <div id="alertBanner" class="alert">
           <div class="alert-icon" id="alertIcon">OK</div>
@@ -565,7 +572,7 @@ canvas#powerChart {
         </div>
       </section>
 
-      <section class="panel">
+      <section class="panel panel-grow">
         <div class="panel-title">Grafik Pemakaian Historis (Daya Total)</div>
         <div class="chart-wrap">
           <canvas id="powerChart"></canvas>
@@ -578,7 +585,7 @@ canvas#powerChart {
       </section>
     </div>
 
-    <!-- KOLOM KANAN: LATENSI, ANGGARAN (UKURAN NORMAL) & LOGO UGM + 3 BARIS NAMA -->
+    <!-- KOLOM KANAN: LATENSI, ANGGARAN & LOGO UGM + 3 BARIS NAMA -->
     <div class="col-stack">
       <section class="panel">
         <div class="panel-title">
@@ -641,18 +648,12 @@ canvas#powerChart {
       </section>
 
       <section class="team-ugm-panel">
-        <div class="ugm-header">
-          <div class="ugm-logo-box" aria-label="Logo UGM">
-            <svg viewBox="0 0 64 64" width="42" height="42" role="img" aria-label="Emblem UGM">
-              <circle cx="32" cy="32" r="29" fill="none" stroke="#facc15" stroke-width="3"/>
-              <polygon points="32,10 38,24 53,24 41,33 46,48 32,39 18,48 23,33 11,24 26,24" fill="#facc15"/>
-              <text x="32" y="57" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold" font-family="Arial,sans-serif">UGM</text>
-            </svg>
-          </div>
-          <div>
-            <div class="ugm-inst-title">UNIVERSITAS GADJAH MADA</div>
-            <div class="ugm-inst-sub">Tim Pengembang WattWise — PKM-KC</div>
-          </div>
+        <div class="ugm-logo-center">
+          <img
+            src="logo-ugm.jpg"
+            alt="Logo UGM"
+            onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 100 100&quot;><circle cx=&quot;50&quot; cy=&quot;50&quot; r=&quot;46&quot; fill=&quot;%23073b68&quot; stroke=&quot;%23facc15&quot; stroke-width=&quot;5&quot;/><polygon points=&quot;50,15 60,38 85,38 65,53 73,77 50,62 27,77 35,53 15,38 40,38&quot; fill=&quot;%23facc15&quot;/><text x=&quot;50&quot; y=&quot;91&quot; text-anchor=&quot;middle&quot; fill=&quot;%23ffffff&quot; font-size=&quot;12&quot; font-weight=&quot;bold&quot; font-family=&quot;Arial&quot;>UGM</text></svg>');"
+          />
         </div>
 
         <div class="member-lines">
@@ -1017,7 +1018,7 @@ function drawChart() {
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   const width = Math.max(300, rect.width || canvas.clientWidth || 600);
-  const height = 215;
+  const height = Math.max(150, rect.height || canvas.clientHeight || 200);
 
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
