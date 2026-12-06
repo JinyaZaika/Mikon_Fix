@@ -717,7 +717,6 @@ let mcbTripped = false;
 let historyData = [];
 let latencyList = [];
 
-// Jeda perlindungan agar pilihan dropdown VA tidak langsung ditimpa telemetri lama setelah disimpan
 let ignoreTelemetryConfigUntil = 0;
 let userEditedCapacity = false;
 
@@ -726,6 +725,13 @@ try {
   if (Array.isArray(parsed)) historyData = parsed;
 } catch (e) {
   historyData = [];
+}
+
+function resetHistory() {
+  historyData = [];
+  lastHistoryTime = 0;
+  localStorage.removeItem("ww_history");
+  drawChart();
 }
 
 const client = mqtt.connect(MQTT_BROKER, {
@@ -1110,6 +1116,9 @@ client.on("message", (topic, payload) => {
   $("voltage").textContent = voltage.toFixed(1);
   $("current").textContent = current.toFixed(3);
 
+  if (sessionEnergyKWh > 0 && energy < sessionEnergyKWh - 0.0001) {
+    resetHistory();
+  }
   sessionEnergyKWh = energy;
   $("energy").textContent = sessionEnergyKWh.toFixed(4);
 
