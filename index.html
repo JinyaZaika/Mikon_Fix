@@ -103,7 +103,6 @@ body {
   color:#166534;
 }
 
-/* Grid utama 3 kolom memenuhi tinggi layar sampai mentok bawah */
 .main-grid {
   flex:1;
   display:grid;
@@ -368,7 +367,6 @@ canvas#powerChart {
   white-space:nowrap;
 }
 
-/* Kotak bawah kanan: Logo UGM di tengah + 3 baris nama */
 .team-ugm-panel {
   flex:1;
   background:#ffffff;
@@ -466,10 +464,8 @@ canvas#powerChart {
     </div>
   </header>
 
-  <!-- KOTAK UTAMA 3 KOLOM MENTOK SAMPAI BAWAH LAYAR -->
   <div class="main-grid">
 
-    <!-- KOLOM KIRI: PENGATURAN SISTEM + PERINGATAN & RIWAYAT PERINGATAN -->
     <div class="col-stack">
       <section class="panel">
         <div class="panel-title">Pengaturan Sistem</div>
@@ -518,7 +514,6 @@ canvas#powerChart {
       </section>
     </div>
 
-    <!-- KOLOM TENGAH: REAL-TIME, STATUS SUPLAI & GRAFIK PEMAKAIAN -->
     <div class="col-stack">
       <section class="panel">
         <div class="panel-title">Pemantauan Real-time</div>
@@ -585,7 +580,6 @@ canvas#powerChart {
       </section>
     </div>
 
-    <!-- KOLOM KANAN: LATENSI, ANGGARAN & LOGO UGM + 3 BARIS NAMA -->
     <div class="col-stack">
       <section class="panel">
         <div class="panel-title">
@@ -723,6 +717,10 @@ let mcbTripped = false;
 let historyData = [];
 let latencyList = [];
 
+// Jeda perlindungan agar pilihan dropdown VA tidak langsung ditimpa telemetri lama setelah disimpan
+let ignoreTelemetryConfigUntil = 0;
+let userEditedCapacity = false;
+
 try {
   const parsed = JSON.parse(localStorage.getItem("ww_history") || "[]");
   if (Array.isArray(parsed)) historyData = parsed;
@@ -766,8 +764,8 @@ function loadSettings() {
   $("budgetInput").value = budget;
   $("tariffInput").value = tariff;
   $("limitInput").value = powerLimit;
-  $("capacityInput").value = capacity;
-  $("capacityDisplay").textContent = capacity;
+  $("capacityInput").value = String(capacity);
+  $("capacityDisplay").textContent = String(capacity);
   $("tariffRateDisplay").textContent = formatRate(tariff);
   syncLimitDisplays(powerLimit);
 
@@ -779,11 +777,11 @@ function loadSettings() {
 }
 
 function syncTariffWithCapacity() {
+  userEditedCapacity = true;
   const cap = Number($("capacityInput").value);
   if (TARIFF_BY_VA[cap] !== undefined) {
-    tariff = TARIFF_BY_VA[cap];
-    $("tariffInput").value = tariff;
-    $("tariffRateDisplay").textContent = formatRate(tariff);
+    const newTariff = TARIFF_BY_VA[cap];
+    $("tariffInput").value = newTariff;
   }
 }
 
@@ -802,17 +800,19 @@ function saveAllSettings() {
     return;
   }
 
-  const prevCap = capacity;
   budget = b;
   tariff = t;
   powerLimit = lim;
   capacity = cap;
+  userEditedCapacity = false;
+  ignoreTelemetryConfigUntil = Date.now() + 4000;
 
   localStorage.setItem("ww_budget", String(budget));
   localStorage.setItem("ww_tariff", String(tariff));
   localStorage.setItem("ww_limit", String(powerLimit));
   localStorage.setItem("ww_capacity", String(capacity));
 
+  $("capacityInput").value = String(capacity);
   $("capacityDisplay").textContent = String(capacity);
   $("tariffRateDisplay").textContent = formatRate(tariff);
   syncLimitDisplays(powerLimit);
@@ -820,9 +820,7 @@ function saveAllSettings() {
 
   if (client.connected) {
     client.publish(LIMIT_TOPIC, String(powerLimit));
-    if (prevCap !== capacity) {
-      client.publish(CAPACITY_TOPIC, String(capacity));
-    }
+    client.publish(CAPACITY_TOPIC, String(capacity));
   }
 
   alert("Semua pengaturan berhasil disimpan.");
@@ -958,7 +956,11 @@ function updateStatus(data) {
   $("supplyStatus").textContent = supply ? "TERSEDIA" : "TERPUTUS";
   $("supplyStatus").style.color = supply ? "#16a36a" : "#dc2626";
 
-  $("capacityDisplay").textContent = String(Number(data.mcbCapacityVA || capacity));
+  const activeCap = Date.now() < ignoreTelemetryConfigUntil
+    ? capacity
+    : Number(data.mcbCapacityVA || capacity);
+
+  $("capacityDisplay").textContent = String(activeCap);
   $("requestedPower").textContent = Number(data.requestedPower || 0).toFixed(0);
   $("resetMcbButton").disabled = !mcbTripped;
   $("mcbMessage").textContent = mcbTripped ? "MCB trip (turunkan beban)" : "MCB normal";
@@ -1111,21 +1113,29 @@ client.on("message", (topic, payload) => {
   sessionEnergyKWh = energy;
   $("energy").textContent = sessionEnergyKWh.toFixed(4);
 
-  if (data.limitW !== undefined) {
+  const allowConfigSync = Date.now() >= ignoreTelemetryConfigUntil;
+
+  if (allowConfigSync && data.limitW !== undefined) {
     powerLimit = Number(data.limitW);
     syncLimitDisplays(powerLimit);
   }
 
-  if (data.mcbCapacityVA !== undefined) {
-    capacity = Number(data.mcbCapacityVA);
-    $("capacityDisplay").textContent = String(capacity);
-    $("capacityInput").value = String(capacity);
-    if (TARIFF_BY_VA[capacity] !== undefined) {
-      tariff = TARIFF_BY_VA[capacity];
-      $("tariffInput").value = tariff;
-      $("tariffRateDisplay").textContent = formatRate(tariff);
-      localStorage.setItem("ww_tariff", String(tariff));
+  if (allowConfigSync && data.mcbCapacityVA !== undefined) {
+    const incomingCap = Number(data.mcbCapacityVA);
+    if (incomingCap !== capacity) {
+      capacity = incomingCap;
+      localStorage.setItem("ww_capacity", String(capacity));
+      if (!userEditedCapacity) {
+        $("capacityInput").value = String(capacity);
+      }
+      if (TARIFF_BY_VA[capacity] !== undefined) {
+        tariff = TARIFF_BY_VA[capacity];
+        $("tariffInput").value = tariff;
+        $("tariffRateDisplay").textContent = formatRate(tariff);
+        localStorage.setItem("ww_tariff", String(tariff));
+      }
     }
+    $("capacityDisplay").textContent = String(capacity);
   }
 
   updateBudget();
