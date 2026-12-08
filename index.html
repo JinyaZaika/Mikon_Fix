@@ -590,7 +590,7 @@ canvas#powerChart {
           <div class="metric-box">
             <div class="metric-label">Latensi Terkini</div>
             <div class="metric-value" id="latencyCurrent">—</div>
-            <div class="metric-unit">ms</div>
+            <div class="metric-unit" id="latencyUnit">ms</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Latensi Rata-rata</div>
@@ -670,8 +670,10 @@ const TELEMETRY_TOPIC = TOPIC_BASE + "/telemetry";
 const LIMIT_TOPIC = TOPIC_BASE + "/cmd/limit";
 const CAPACITY_TOPIC = TOPIC_BASE + "/cmd/mcb_capacity";
 const RESET_TOPIC = TOPIC_BASE + "/cmd/mcb_reset";
+const PING_TOPIC = TOPIC_BASE + "/cmd/ping";
+const PING_ACK_TOPIC = TOPIC_BASE + "/ping_ack";
 
-// Tarif listrik PLN nonsubsidi rumah tangga per kWh (berlaku 1 Desember 2026)
+// Tarif listrik PLN nonsubsidi rumah tangga per kWh
 const TARIFF_BY_VA = {
   900: 1352.00,
   1300: 1444.70,
@@ -711,11 +713,16 @@ let notifPreference = localStorage.getItem("ww_notif_pref") || "no";
 
 let sessionEnergyKWh = 0;
 let lastHistoryTime = 0;
-let lastPacketRxTime = 0;
+let lastTelemetryRxTime = 0;
 let lastAlertId = 0;
 let mcbTripped = false;
 let historyData = [];
-let latencyList = [];
+
+// State pengukuran latensi RTT (ping-ack) dan fallback delta terima telemetri
+let rttList = [];
+let hasRttSample = false;
+let deltaList = [];
+let pingTimer = null;
 
 let ignoreTelemetryConfigUntil = 0;
 let userEditedCapacity = false;
@@ -741,10 +748,21 @@ const client = mqtt.connect(MQTT_BROKER, {
   reconnectPeriod: 3000
 });
 
+function sendPing() {
+  if (client && client.connected) {
+    client.publish(PING_TOPIC, String(Date.now()));
+  }
+}
+
 client.on("connect", () => {
   $("mqttStatus").textContent = "MQTT: TERHUBUNG";
   $("mqttStatus").className = "status online";
   client.subscribe(TELEMETRY_TOPIC);
+  client.subscribe(PING_ACK_TOPIC);
+
+  sendPing();
+  if (pingTimer) clearInterval(pingTimer);
+  pingTimer = setInterval(sendPing, 3000);
 });
 
 client.on("offline", () => {
@@ -786,8 +804,7 @@ function syncTariffWithCapacity() {
   userEditedCapacity = true;
   const cap = Number($("capacityInput").value);
   if (TARIFF_BY_VA[cap] !== undefined) {
-    const newTariff = TARIFF_BY_VA[cap];
-    $("tariffInput").value = newTariff;
+    $("tariffInput").value = TARIFF_BY_VA[cap];
   }
 }
 
@@ -838,34 +855,50 @@ function resetMCB() {
   client.publish(RESET_TOPIC, "RESET");
 }
 
-function updateLatency(data) {
-  const now = Date.now();
-  let lat = null;
-  let sourceLabel = "NTP txEpochMs";
+function renderLatencyStats(list, sourceText, unitText) {
+  if (!list.length) return;
+  const avg = list.reduce((a, b) => a + b, 0) / list.length;
+  const min = Math.min(...list);
+  const max = Math.max(...list);
 
-  if (data && Number(data.txEpochMs) > 0) {
-    lat = Math.max(0, now - Number(data.txEpochMs));
-  } else if (lastPacketRxTime > 0) {
-    lat = Math.max(0, now - lastPacketRxTime);
-    sourceLabel = "delta terima";
-  }
-  lastPacketRxTime = now;
-
-  if (lat === null || !Number.isFinite(lat)) return;
-
-  latencyList.push(lat);
-  if (latencyList.length > 200) latencyList = latencyList.slice(-200);
-
-  const avg = latencyList.reduce((a, b) => a + b, 0) / latencyList.length;
-  const min = Math.min(...latencyList);
-  const max = Math.max(...latencyList);
-
-  $("latencyCurrent").textContent = Math.round(lat);
+  $("latencyCurrent").textContent = String(Math.round(list[list.length - 1]));
   $("latencyAvg").textContent = avg.toFixed(1);
-  $("latencyMin").textContent = Math.round(min);
-  $("latencyMax").textContent = Math.round(max);
-  $("latencyCount").textContent = String(latencyList.length);
-  $("latencySource").textContent = sourceLabel;
+  $("latencyMin").textContent = String(Math.round(min));
+  $("latencyMax").textContent = String(Math.round(max));
+  $("latencyCount").textContent = String(list.length);
+  $("latencySource").textContent = sourceText;
+  $("latencyUnit").textContent = unitText;
+}
+
+function recordRttLatency(sentMs) {
+  const sent = Number(sentMs);
+  const now = Date.now();
+  if (!Number.isFinite(sent) || sent <= 0 || sent > now) return;
+
+  const rtt = Math.max(0, now - sent);
+  // Abaikan outlier ekstrem > 30 detik (misalnya tab browser sempat tidur/pause)
+  if (rtt > 30000) return;
+
+  hasRttSample = true;
+  rttList.push(rtt);
+  if (rttList.length > 200) rttList = rttList.slice(-200);
+
+  renderLatencyStats(rttList, "RTT ping-ack", "ms (PP)");
+}
+
+function recordTelemetryDelta() {
+  const now = Date.now();
+  if (lastTelemetryRxTime > 0) {
+    const delta = Math.max(0, now - lastTelemetryRxTime);
+    if (delta <= 30000) {
+      deltaList.push(delta);
+      if (deltaList.length > 200) deltaList = deltaList.slice(-200);
+      if (!hasRttSample) {
+        renderLatencyStats(deltaList, "delta paket", "ms (antar RX)");
+      }
+    }
+  }
+  lastTelemetryRxTime = now;
 }
 
 function updateBudget() {
@@ -1091,6 +1124,11 @@ function drawChart() {
 }
 
 client.on("message", (topic, payload) => {
+  if (topic === PING_ACK_TOPIC) {
+    recordRttLatency(payload.toString().trim());
+    return;
+  }
+
   if (topic !== TELEMETRY_TOPIC) return;
 
   let data;
@@ -1101,7 +1139,7 @@ client.on("message", (topic, payload) => {
     return;
   }
 
-  updateLatency(data);
+  recordTelemetryDelta();
 
   const power = Number(data.power || 0);
   const voltage = Number(data.voltage || 0);
